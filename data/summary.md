@@ -1,25 +1,25 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2026-12-01 13:43:34 -->
+<!-- Generated on: 2026-12-02 19:44:09 -->
 
 # Summary of Bounties
 
 ## Navigation
 
-[![All Bounties](https://img.shields.io/badge/All%20Bounties-106-blue)](/data/all.md) [![By Language](https://img.shields.io/badge/By%20Language-7-green)](/data/summary.md#languages) [![By Currency](https://img.shields.io/badge/By%20Currency-7-yellow)](/data/summary.md#currencies) [![By Organization](https://img.shields.io/badge/By%20Organization-8-orange)](/data/summary.md#projects) [![New](https://img.shields.io/badge/New-Recent-blueviolet)](/data/new-bounties.md) [![Active](https://img.shields.io/badge/Recently%20Active-Updated-success)](/data/recently-active.md) [![Starter](https://img.shields.io/badge/Starter-Friendly-brightgreen)](/data/starter-bounties.md) [![Stale](https://img.shields.io/badge/Stale-180d%2B-lightgrey)](/data/stale-bounties.md)
+[![All Bounties](https://img.shields.io/badge/All%20Bounties-101-blue)](/data/all.md) [![By Language](https://img.shields.io/badge/By%20Language-7-green)](/data/summary.md#languages) [![By Currency](https://img.shields.io/badge/By%20Currency-7-yellow)](/data/summary.md#currencies) [![By Organization](https://img.shields.io/badge/By%20Organization-8-orange)](/data/summary.md#projects) [![New](https://img.shields.io/badge/New-Recent-blueviolet)](/data/new-bounties.md) [![Active](https://img.shields.io/badge/Recently%20Active-Updated-success)](/data/recently-active.md) [![Starter](https://img.shields.io/badge/Starter-Friendly-brightgreen)](/data/starter-bounties.md) [![Stale](https://img.shields.io/badge/Stale-180d%2B-lightgrey)](/data/stale-bounties.md)
 
 ## Projects
 
 | Project | Count | Value |
 |----------|-------|-------|
-| [ergoplatform](/data/by_org/ergoplatform.md) | 76 | 85,830.94 ERG |
-| [StabilityNexus](/data/by_org/stabilitynexus.md) | 10 | 3,387.80 ERG |
+| [ergoplatform](/data/by_org/ergoplatform.md) | 76 | 85,763.92 ERG |
+| [StabilityNexus](/data/by_org/stabilitynexus.md) | 5 | 3,387.80 ERG |
 | [DevDAO](/data/by_org/devdao.md) | 1 | 3,000.00 ERG |
 | [fleet-sdk](/data/by_org/fleet-sdk.md) | 3 | 2,725.54 ERG |
 | [input-output-hk](/data/by_org/input-output-hk.md) | 1 | 1,693.90 ERG |
-| [BetterMoneyLabs](/data/by_org/bettermoneylabs.md) | 9 | 491.97 ERG |
+| [BetterMoneyLabs](/data/by_org/bettermoneylabs.md) | 9 | 156.88 ERG |
 | [rosen-bridge](/data/by_org/rosen-bridge.md) | 4 | 61.07 ERG |
 | [EF_DAO_LLC](/data/by_org/ef_dao_llc.md) | 2 | 0.00 ERG |
-| **Total** | **106** | **97,191.23 ERG** |
+| **Total** | **101** | **96,789.11 ERG** |
 
 ## Currencies
 
@@ -31,7 +31,7 @@ Open bounties are updated daily with values shown in ERG equivalent. Some bounti
 | [SigUSD ($1)](/data/by_currency/sigusd.md) | 47 | 82916.35 |
 | [ERG](/data/by_currency/erg.md) | 29 | 10250.00 |
 | [BENE ($1)](/data/by_currency/bene.md) | 3 | 3387.80 |
-| [Gold (per gram)](/data/by_currency/gold.md) | 5 | 504.20 |
+| [Gold (per gram)](/data/by_currency/gold.md) | 5 | 102.08 |
 | [GORT (Governance Token)](/data/by_currency/gort.md) | 5 | 71.81 |
 
 [View all currencies →](/data/by_currency/)
@@ -40,11 +40,11 @@ Open bounties are updated daily with values shown in ERG equivalent. Some bounti
 
 | Language | Count | Percentage |
 |----------|-------|------------|
-| [Scala](/data/by_language/scala.md) | 69 | 65.1% |
-| [TypeScript](/data/by_language/typescript.md) | 15 | 14.2% |
-| [Rust](/data/by_language/rust.md) | 14 | 13.2% |
-| [Various](/data/by_language/various.md) | 3 | 2.8% |
-| [Kotlin](/data/by_language/kotlin.md) | 2 | 1.9% |
+| [Scala](/data/by_language/scala.md) | 69 | 68.3% |
+| [Rust](/data/by_language/rust.md) | 14 | 13.9% |
+| [TypeScript](/data/by_language/typescript.md) | 10 | 9.9% |
+| [Various](/data/by_language/various.md) | 3 | 3.0% |
+| [Kotlin](/data/by_language/kotlin.md) | 2 | 2.0% |
 
 [View all languages →](/data/by_language/)
 
