@@ -1,0 +1,17 @@
+{
+  "contributor": "gthjnk",
+  "wallet_address": "9frMjZxWwjJWnYnQ1ozB4X81YE5Jxh9UWDEKkXqfBYTh2Y6CheT",
+  "contact_method": "GitHub: gthjnk",
+  "work_link": "https://github.com/ergoplatform/ergodocs/pull/786",
+  "work_title": "Height-locked savings box first-contract tutorial",
+  "bounty_id": "program-edu",
+  "original_issue_link": "https://github.com/ergoplatform/grow-ergo/issues/15",
+  "payment_currency": "ERG",
+  "bounty_value": 1,
+  "status": "awaiting-review",
+  "submission_date": "2026-12-12",
+  "description": "Please set the award on merit before approval. The 1 ERG entry is only a technical placeholder because validation rejects zero. It is neither a requested amount nor a cap. The merged ErgoDocs lesson lets beginners build a height-locked savings box and test it locally with Fleet SDK, MockChain, and Vitest. No wallet, node, or real ERG is needed. Five tests show how ownership and block height independently affect spending, and the lesson explains why MockChain evaluates HEIGHT at the next block. The tutorial is linked from the tutorials index and navigation.",
+  "review_notes": "",
+  "payment_tx_id": "",
+  "payment_date": ""
+}
