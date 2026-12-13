@@ -15,6 +15,8 @@ Primary interactions:
 import logging
 from typing import List, Dict, Any, Optional, Tuple
 
+from requests.exceptions import RequestException
+
 from src.api.base_client import BaseClient
 
 # Configure logging
@@ -123,6 +125,17 @@ class GitHubClient(BaseClient):
 
         logger.debug(f"Languages for {owner}/{repo}: {result}")
         return result
+
+    def get_issue_state(self, owner: str, repo: str, number: int) -> Optional[str]:
+        """Return the upstream state, or None if the issue cannot be verified."""
+        try:
+            data, _ = self._make_json_request(f"/repos/{owner}/{repo}/issues/{number}")
+        except RequestException as exc:
+            logger.warning("Cannot verify %s/%s#%s: %s", owner, repo, number, exc)
+            return None
+        if isinstance(data, dict) and data.get("state") in ("open", "closed"):
+            return data["state"]
+        return None
 
     def get_repository_issues(
         self, owner: str, repo: str, state: str = "open"
