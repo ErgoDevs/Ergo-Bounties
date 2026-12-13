@@ -1,9 +1,10 @@
 # Submission Triage
 
-Generated: 2026-12-12 01:59 UTC
+Generated: 2026-12-13 00:43 UTC
 
 ## Ready Review
 
+- [#200](https://github.com/ErgoDevs/Ergo-Bounties/pull/200) \[EDUCATIONAL\] Height-locked savings box first-contract tutorial (ready-review)
 - [#76](https://github.com/ErgoDevs/Ergo-Bounties/pull/76) Create ergoplatform-ergo-1384.json (payment request, 1000 SigUSD) (ready-review)
 - [#55](https://github.com/ErgoDevs/Ergo-Bounties/pull/55) Create ergoplatform-ergo-1909.json (reservation, 200 SigUSD) (ready-review)
 - [#46](https://github.com/ErgoDevs/Ergo-Bounties/pull/46) Create ergoplatform-ergo-2184.json (payment request, 1 g GOLD) (ready-review)
