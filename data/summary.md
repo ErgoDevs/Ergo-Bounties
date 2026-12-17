@@ -1,5 +1,5 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2026-12-16 10:50:09 -->
+<!-- Generated on: 2026-12-17 04:18:24 -->
 
 # Summary of Bounties
 
@@ -11,15 +11,15 @@
 
 | Project | Count | Value |
 |----------|-------|-------|
-| [ergoplatform](/data/by_org/ergoplatform.md) | 76 | 35,476.15 ERG |
+| [ergoplatform](/data/by_org/ergoplatform.md) | 76 | 35,475.70 ERG |
 | [DevDAO](/data/by_org/devdao.md) | 1 | 3,000.00 ERG |
 | [StabilityNexus](/data/by_org/stabilitynexus.md) | 7 | 1,220.42 ERG |
 | [fleet-sdk](/data/by_org/fleet-sdk.md) | 3 | 1,045.83 ERG |
 | [input-output-hk](/data/by_org/input-output-hk.md) | 1 | 610.21 ERG |
-| [BetterMoneyLabs](/data/by_org/bettermoneylabs.md) | 9 | 198.96 ERG |
+| [BetterMoneyLabs](/data/by_org/bettermoneylabs.md) | 9 | 196.69 ERG |
 | [rosen-bridge](/data/by_org/rosen-bridge.md) | 4 | 75.42 ERG |
 | [EF_DAO_LLC](/data/by_org/ef_dao_llc.md) | 2 | 0.00 ERG |
-| **Total** | **103** | **41,626.99 ERG** |
+| **Total** | **103** | **41,624.26 ERG** |
 
 ## Currencies
 
