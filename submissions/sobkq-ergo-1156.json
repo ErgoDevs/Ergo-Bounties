@@ -1,0 +1,18 @@
+{
+  "contributor": "Sobkq",
+  "wallet_address": "9geYLC8yxWXF1VTWjGhKbEVduUyT8kjRWuUbntXRRfw8hbDFL6r",
+  "contact_method": "GitHub: @Sobkq",
+  "work_link": "https://github.com/ergoplatform/ergo/pull/3031",
+  "work_title": "Mempool: include dataInputs in family weights",
+  "bounty_id": "ergo#1156",
+  "original_issue_link": "https://github.com/ergoplatform/ergo/issues/1156",
+  "payment_currency": "ERG",
+  "bounty_value": 200,
+  "status": "in-progress",
+  "submission_date": "2026-12-18",
+  "expected_completion": "2027-01-15",
+  "description": "Include dataInputs when updating transaction family weights in the mempool (OrderedTxPool.updateFamily), with a regression test.",
+  "review_notes": "",
+  "payment_tx_id": "",
+  "payment_date": ""
+}
