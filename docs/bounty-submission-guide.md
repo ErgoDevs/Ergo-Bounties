@@ -23,7 +23,7 @@ Reserving a bounty helps:
 1. Navigate to the bounty you want to work on in the [bounties list](/data/all.md)
 2. Click the "Claim" button next to the bounty
 3. This opens a pre-filled submission file/PR flow where available
-4. Set `status` to `in-progress`, add `expected_completion`, and leave `work_link` empty until work is complete
+4. Set `status` to `in-progress`, add `expected_completion`, and leave `work_link` empty until work is complete. See the date guidance in the manual method below.
 5. Open the PR. The triage bot will validate it and mark the bounty reserved while the PR stays open.
 
 ### Manual Method (Using JSON)
@@ -34,18 +34,27 @@ Reserving a bounty helps:
    - PRs with "[WIP]" in the title indicate in-progress work
 
 2. **Create a submission file**:
-   - Follow the same process as normal submissions, but mark it as in-progress
-   - Use the same JSON template, with these differences:
+   - Create `submissions/<github-username>-<short-description>.json`. Use the [submission field guide](../submissions/README.md#json-file-format) if you need help.
+   - Replace the fictional contributor and wallet with your own details. Copy the issue, currency and amount from the bounty. Set a realistic future completion date.
+
      ```json
      {
-       // ... other fields remain the same
-       "work_link": "", // Leave empty until work is complete
-       "status": "in-progress", // This indicates it's a reservation
-       "submission_date": "", // Leave empty until work is complete
-       "expected_completion": "YYYY-MM-DD", // Add your estimated completion date
-       "description": "Brief description of your planned approach or progress updates"
+       "contributor": "example-contributor",
+       "wallet_address": "fictional-wallet-replace-before-submitting",
+       "work_title": "Add a setup guide",
+       "work_link": "",
+       "bounty_id": "example/project#42",
+       "original_issue_link": "https://github.com/example/project/issues/42",
+       "payment_currency": "ERG",
+       "bounty_value": 10,
+       "status": "in-progress",
+       "submission_date": "",
+       "expected_completion": "2027-02-01",
+       "description": "Document the install steps and check them on a clean machine."
      }
      ```
+
+   The [schema](../.github/submission.schema.json) allows an empty `submission_date` for reservations. If triage flags that field, use the date you opened the reservation in `YYYY-MM-DD` format. [PR #191](https://github.com/ErgoDevs/Ergo-Bounties/pull/191) addresses this discrepancy.
 
 3. **Submit as a PR**:
    - Title format: `[WIP] Bounty owner/repo#issue - Brief description`
@@ -53,7 +62,7 @@ Reserving a bounty helps:
 
 4. **Work on your implementation**:
    - The open PR serves as your reservation
-   - You can update the PR description or JSON file with progress updates if you wish
+   - After your work PR merges, update the same file. Put the merged PR URL in `work_link`, enter the date you submit the finished work in `submission_date`, and set `status` to `awaiting-review`.
 
 ## Step-by-Step Submission Process
 

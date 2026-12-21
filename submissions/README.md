@@ -28,12 +28,12 @@ Each submission must include the following required fields:
 
 - `contributor`: Your GitHub username
 - `wallet_address`: The address where payment should be sent
-- `work_link`: Link to the PR where the work was completed
+- `work_link`: Leave empty for a reservation. Link to the merged work PR when submitting for review.
 - `work_title`: A short title describing the work
 - `payment_currency`: Currency for payment (e.g., ERG, SigUSD, RSN)
 - `bounty_value`: The payment amount (numeric value)
 - `status`: Current submission status (`in-progress`, `awaiting-review`, `reviewed`, `paid`). A GitHub Action will validate this on PRs.
-- `submission_date`: Date of submission (leave empty for reservations)
+- `submission_date`: Date the finished work is submitted. See the [reservation example and date guidance](../docs/bounty-submission-guide.md#manual-method-using-json) for work in progress.
 - `expected_completion`: Estimated completion date (for reservations)
 
 Additional recommended fields:
