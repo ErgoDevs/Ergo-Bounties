@@ -14,6 +14,7 @@ from triage_submission_prs import (
     bounty_claims,
     dashboard,
     pr_files_by_number,
+    select_prs_to_triage,
     submission_data_by_pr,
     triage_pr,
 )
@@ -82,6 +83,7 @@ def main() -> int:
     prs = gh.get_all(f"/repos/{repo}/pulls?state=open")
     files_by_pr = pr_files_by_number(gh, prs)
     submissions = submission_data_by_pr(gh, prs, files_by_pr)
+    prs = select_prs_to_triage(prs, submissions, None)
     claims = bounty_claims(submissions)
     results = [triage_pr(gh, pr, submissions[pr["number"]], claims, files_by_pr.get(pr["number"], [])) for pr in prs]
 
