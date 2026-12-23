@@ -278,6 +278,16 @@ class BountyProcessor:
             extra_bounties: List of bounty objects with all required fields
         """
         for bounty in extra_bounties:
+            # Only an explicit closure overrides the manual entry. Program anchors
+            # and off-site grants are not GitHub issues.
+            url = urlparse(bounty.get("url") or "")
+            issue = re.fullmatch(r"/([\w-]+)/([\w.-]+)/issues/(\d+)/?", url.path)
+            if url.hostname == "github.com" and issue:
+                owner, repo, number = issue.groups()
+                if self.github_client.get_issue_state(owner, repo, int(number)) == "closed":
+                    logger.info("Skipping closed manual bounty %s/%s#%s", owner, repo, number)
+                    continue
+
             # Add the bounty to the bounty data
             self.bounty_data.append(bounty)
 

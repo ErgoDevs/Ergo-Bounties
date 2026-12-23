@@ -187,3 +187,35 @@ def test_project_totals_merge_owner_case(processor):
     assert list(processor.project_totals) == ["stabilitynexus"]
     assert processor.project_totals["stabilitynexus"]["count"] == 2
     assert processor.project_totals["stabilitynexus"]["value"] == 100.0
+
+
+@pytest.mark.parametrize("state", ["closed", "open", None])
+def test_extra_bounty_tracks_upstream_issue(processor, mock_github_client, state):
+    bounty = {
+        "owner": "fleet-sdk", "repo": "docs", "status": "Open",
+        "url": "https://github.com/fleet-sdk/docs/issues/8#issuecomment-1",
+        "amount": "775", "currency": "SigUSD",
+    }
+    mock_github_client.get_issue_state.return_value = state
+    processor.add_extra_bounties([bounty])
+
+    mock_github_client.get_issue_state.assert_called_once_with("fleet-sdk", "docs", 8)
+    if state == "closed":
+        assert processor.get_bounty_data() == []
+        assert processor.get_project_totals() == {}
+        assert processor.get_total_stats() == (0, 0)
+    else:
+        assert processor.get_bounty_data() == [bounty]
+        assert processor.get_total_stats() == (1, 775)
+
+
+def test_extra_programs_and_external_links_do_not_query_github(processor, mock_github_client):
+    entries = [
+        {"owner": "foundation", "url": "#-educational-reward-program", "amount": "Ongoing"},
+        {"owner": "DevDAO", "url": "https://discord.com/channels/1/2/3", "amount": "3000", "currency": "ERG"},
+        {"owner": "other", "url": "https://example.org/a/b/issues/8", "amount": "50", "currency": "ERG"},
+    ]
+    processor.add_extra_bounties(entries)
+    mock_github_client.get_issue_state.assert_not_called()
+    assert processor.get_bounty_data() == entries
+    assert processor.get_total_stats() == (3, 3050)
