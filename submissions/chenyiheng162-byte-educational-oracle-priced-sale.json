@@ -10,7 +10,7 @@
   "bounty_value": 1,
   "status": "awaiting-review",
   "submission_date": "2026-12-23",
-  "description": "Educational Reward Program. Developer tutorial merged into ErgoDocs: a sale priced in USD and paid in ERG, with the rate read from an oracle pool box used as a data input. The contract checks the pool NFT, the age of the price and the payment to the seller, and binds the payout to one sale box. It comes with ten MockChain tests (Fleet SDK) and a table of one-line changes that each make a named test fail. Tested on MockChain only: not on testnet, mainnet or a live oracle box, and the contract is not audited. Written with AI assistance. bounty_value 1 is a validator placeholder (0 is rejected), not a requested amount or a cap; please set the award, if any, on merit.",
+  "description": "Educational Reward Program. Developer tutorial merged into ErgoDocs: a sale priced in USD and paid in ERG, with the rate read from an oracle pool box used as a data input. The contract checks the pool NFT, the age of the price and the payment to the seller, and binds the payout to one sale box. It comes with twelve MockChain test cases (Fleet SDK) and a table of small changes to the contract that each make a named test fail. Tested on MockChain only: not on testnet, mainnet or a live oracle box, and the contract is not audited. Written with AI assistance. bounty_value 1 is a validator placeholder (0 is rejected), not a requested amount or a cap; please set the award, if any, on merit.",
   "review_notes": "",
   "payment_tx_id": "",
   "payment_date": ""
