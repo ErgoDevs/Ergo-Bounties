@@ -1,0 +1,17 @@
+{
+  "contributor": "chenyiheng162-byte",
+  "wallet_address": "9esyGPbrZwUHgugFbZVbmdgQP2GHQZYVA2xD3NvnnGqVvoSdYw7",
+  "contact_method": "GitHub: chenyiheng162-byte",
+  "work_link": "https://github.com/ergoplatform/ergodocs/pull/843",
+  "work_title": "Price a sale from an oracle data input",
+  "bounty_id": "program-edu-ergodocs-843",
+  "original_issue_link": "https://github.com/ergoplatform/grow-ergo/issues/15",
+  "payment_currency": "ERG",
+  "bounty_value": 1,
+  "status": "awaiting-review",
+  "submission_date": "2026-12-23",
+  "description": "Educational Reward Program. Developer tutorial merged into ErgoDocs: a sale priced in USD and paid in ERG, with the rate read from an oracle pool box used as a data input. The contract checks the pool NFT, the age of the price and the payment to the seller, and binds the payout to one sale box. It comes with twelve MockChain test cases (Fleet SDK) and a table of small changes to the contract that each make a named test fail. Tested on MockChain only: not on testnet, mainnet or a live oracle box, and the contract is not audited. Written with AI assistance. bounty_value 1 is a validator placeholder (0 is rejected), not a requested amount or a cap; please set the award, if any, on merit.",
+  "review_notes": "",
+  "payment_tx_id": "",
+  "payment_date": ""
+}
