@@ -1,5 +1,5 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2026-12-28 14:02:03 -->
+<!-- Generated on: 2026-12-28 15:19:50 -->
 
 # Summary of Bounties
 
@@ -11,12 +11,12 @@
 
 | Project | Count | Value |
 |----------|-------|-------|
-| [ergoplatform](/data/by_org/ergoplatform.md) | 71 | 35,227.21 ERG |
+| [ergoplatform](/data/by_org/ergoplatform.md) | 71 | 35,227.04 ERG |
 | [StabilityNexus](/data/by_org/stabilitynexus.md) | 3 | 1,220.42 ERG |
 | [input-output-hk](/data/by_org/input-output-hk.md) | 1 | 610.21 ERG |
-| [BetterMoneyLabs](/data/by_org/bettermoneylabs.md) | 8 | 190.79 ERG |
+| [BetterMoneyLabs](/data/by_org/bettermoneylabs.md) | 8 | 190.15 ERG |
 | [rosen-bridge](/data/by_org/rosen-bridge.md) | 4 | 75.42 ERG |
-| **Total** | **87** | **37,324.05 ERG** |
+| **Total** | **87** | **37,323.24 ERG** |
 
 ## Currencies
 
@@ -31,7 +31,7 @@ Totals include assigned issues and possible partial fixes. ERG equivalents are e
 | [BENE ($1)](/data/by_currency/bene.md) | 3 | 1220.42 |
 | [GORT (Governance Token)](/data/by_currency/gort.md) | 5 | 137.09 |
 | [RSN (Governance Token)](/data/by_currency/rsn.md) | 4 | 75.42 |
-| [Gold (per gram)](/data/by_currency/gold.md) | 4 | 67.13 |
+| [Gold (per gram)](/data/by_currency/gold.md) | 4 | 66.32 |
 
 [View all currencies →](/data/by_currency/)
 

@@ -4,7 +4,7 @@
   <p>
     <a href="https://github.com/ErgoDevs/Ergo-Bounties/actions/workflows/update-bounties.yml"><img src="https://github.com/ErgoDevs/Ergo-Bounties/actions/workflows/update-bounties.yml/badge.svg?branch=main" alt="Directory refresh"></a>
     <a href="/data/all.md"><img src="https://img.shields.io/badge/Open%20Bounties-87%2B-4CAF50" alt="Open Bounties"></a>
-    <a href="/data/summary.md"><img src="https://img.shields.io/badge/💰%20Total%20Value-37,324.05%20ERG-2196F3" alt="Total Value"></a>
+    <a href="/data/summary.md"><img src="https://img.shields.io/badge/💰%20Total%20Value-37,323.24%20ERG-2196F3" alt="Total Value"></a>
     <a href="/data/high-value-bounties.md"><img src="https://img.shields.io/badge/🌟%20High%20Value-12%2B%20Over%201000%20ERG-FFC107" alt="High Value Bounties"></a>
   </p>
   <p>
@@ -14,7 +14,7 @@
   </p>
 </div>
 
-**Last refresh** 2026-12-28 14:02 UTC · [Scan results and rate availability](/data/status.md) <!-- Latest Update: UTC -->
+**Last refresh** 2026-12-28 15:19 UTC · [Scan results and rate availability](/data/status.md) <!-- Latest Update: UTC -->
 
 **This directory is automated and unmonitored.** For claims, reviews and payment, contact the maintainer on the original issue. [Find an earlier request](/submissions/triage.md).
 
