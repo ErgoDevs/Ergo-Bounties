@@ -30,7 +30,8 @@ def test_all_views_route_to_target_and_preserve_merged_warnings(tmp_path):
                  "high-value-bounties", "new-bounties", "recently-active"):
         content = (tmp_path / f"{page}.md").read_text()
         assert r"Fix \[parser\] \| test" in content
-        assert f"[Ask to claim]({issue['url']}#issuecomment-new)" in content
+        assert f"[Discuss]({issue['url']})" in content
+        assert "#issuecomment-new" not in content
         assert "possibly-resolved [#45](https://github.com/Org/Repo/pull/45)" in content
         assert "[#47](https://github.com/Org/Repo/pull/47)" in content
         assert "submissions/" not in content
@@ -48,6 +49,16 @@ def test_assigned_work_is_visible_but_not_offered_as_unassigned(tmp_path):
     assert issue["url"] not in (tmp_path / "possibly-resolved.md").read_text()
 
 
+def test_open_existing_discussions_before_asking_to_claim():
+    fresh = bounty(pr_references={"open": [], "merged": []}, comments=0)
+    assert f"[Ask to claim]({fresh['url']}#issuecomment-new)" == upstream_status(fresh)
+    for changes in ({"comments": 1}, {"pr_references": None}, {"pr_references": {"open": [3]}},
+                    {"pr_references": {"merged": [2]}}, {"status": "in review"}, {"assignees": ["sam"]}):
+        action = upstream_status(dict(fresh, **changes))
+        assert f"[Discuss]({fresh['url']})" in action
+        assert "#issuecomment-new" not in action
+
+
 def test_claim_links_must_match_exact_issue_and_project():
     for url in ("https://github.com/other/repo/issues/42", "https://github.com/org/repo/pull/42",
                 "https://github.com/org/repo/issues/421", "https://github.com/org/repo/issues/42) [test](bad"):
@@ -58,7 +69,7 @@ def test_repeated_action_link_allowed_but_duplicate_listing_or_old_template_fail
     table = generate_standard_bounty_table([bounty(), bounty(43)], {})
     assert not directory_errors(table, primary=True)
     assert directory_errors(table + table, primary=True)
-    assert directory_errors(table.replace("Ask to claim", "Buy now"), primary=True)
+    assert directory_errors(table.replace("Discuss", "Buy now"), primary=True)
     assert directory_errors("filename=submissions/claim.json")
 
 

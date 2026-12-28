@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create or update the weekly repository ops issue."""
+"""Print a local health report for legacy submissions. Never create or edit issues."""
 
 from __future__ import annotations
 
@@ -17,7 +17,6 @@ else:
 
 
 MARKER = "<!-- ergo-bounties-ops-status -->"
-TITLE = "Ergo Bounties Ops Status"
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -62,19 +61,10 @@ def health_summary(results: list[dict]) -> list[str]:
     return lines
 
 
-def upsert_ops_issue(gh: GitHub, body: str) -> None:
-    issues = gh.get_all(f"/repos/{gh.repo}/issues?state=open")
-    existing = next((item for item in issues if "pull_request" not in item and item["title"] == TITLE and MARKER in (item.get("body") or "")), None)
-    if existing:
-        gh.request("PATCH", f"/repos/{gh.repo}/issues/{existing['number']}", {"body": body})
-    else:
-        gh.request("POST", f"/repos/{gh.repo}/issues", {"title": TITLE, "body": body})
-
-
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dry-run", action="store_true", help="Print issue body without writing GitHub issue")
-    args = parser.parse_args()
+    parser.add_argument("--dry-run", action="store_true", help="Accepted for compatibility. Output is always local.")
+    parser.parse_args()
 
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     repo = os.environ.get("GITHUB_REPOSITORY", "ErgoDevs/Ergo-Bounties")
@@ -100,11 +90,7 @@ def main() -> int:
             dashboard(results).replace("](/docs/", f"](https://github.com/{repo}/blob/main/docs/"),
         ]
     )
-    if args.dry_run:
-        print(body)
-        return 0
-    upsert_ops_issue(gh, body)
-    print(f"Updated ops issue: {TITLE}")
+    print(body)
     return 0
 
 

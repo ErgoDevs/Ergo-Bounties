@@ -15,6 +15,9 @@ for file in submissions/*.json; do
 done
 
 ruby -e 'require "yaml"; Dir[".github/**/*.yml"].each { |f| YAML.load_file(f) }'
-"$PYTHON_BIN" -m src.tests.run_bounty_check >/dev/null
+if ! output=$("$PYTHON_BIN" -m src.tests.run_bounty_check); then
+  printf '%s\n' "$output" >&2
+  exit 1
+fi
 "$PYTHON_BIN" -m pytest -q src/tests
 git diff --check

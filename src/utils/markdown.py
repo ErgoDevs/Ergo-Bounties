@@ -17,6 +17,7 @@ from typing import Dict, List, Any, Optional
 from datetime import datetime, timezone
 from urllib.parse import urlparse
 
+from ..target_issue import has_linked_work
 from .common import (
     format_navigation_badges,
     add_footer_buttons,
@@ -74,7 +75,9 @@ def upstream_status(bounty: Dict[str, Any]) -> str:
             links = [f"[#{number}]({project}/pull/{number})" for number in references.get(state, [])]
             if links:
                 parts.append(f"{caption} {', '.join(links)}")
-    if status == "open" and not assignees:
+    # Jump to the composer only on a fresh issue. Otherwise read the discussion first.
+    if (status == "open" and not assignees and not bounty.get("comments")
+            and references is not None and not has_linked_work(bounty)):
         action = f"[Ask to claim]({url}#issuecomment-new)"
     else:
         action = f"[Discuss]({url})"
@@ -126,6 +129,7 @@ def generate_filter_section(
     
     Args:
         languages: Dictionary of languages and their bounties
+        unassigned: Open issues without an assignment or a claim status
         currencies_dict: Dictionary of currencies and their bounties
         orgs: Dictionary of organizations and their bounties
         path_prefix: Prefix for paths in links
@@ -285,7 +289,9 @@ def update_readme_badges(
     total_bounties: int,
     total_value: float,
     high_value_count: int,
-    languages: Dict[str, List[Dict[str, Any]]]
+    languages: Dict[str, List[Dict[str, Any]]],
+    *,
+    unassigned: Optional[List[Dict[str, Any]]] = None,
 ) -> bool:
     """
     Update the badges in the README.md file.
@@ -324,6 +330,16 @@ def update_readme_badges(
                     logger.debug(f"Language badge line format not matched: {line}")
             return line # Return original line if no match or update needed
 
+        def update_unassigned(line: str) -> str:
+            if unassigned is None or "<!-- Unassigned work -->" not in line:
+                return line
+            linked = sum(has_linked_work(b) for b in unassigned)
+            return (
+                f"**{linked} of {len(unassigned)}** [unassigned issues](/data/unassigned.md) "
+                "already reference open or merged PRs. <!-- Unassigned work -->"
+                if unassigned else "There are no unassigned issues in this scan. <!-- Unassigned work -->"
+            )
+
         # --- Define replacement rules ---
         rules = [
             # 1. General path replacement
@@ -334,8 +350,13 @@ def update_readme_badges(
             (r'High%20Value-\d+(?:\+|%2B)?%20Over%201000%20ERG-FFC107', f'High%20Value-{high_value_count}%2B%20Over%201000%20ERG-FFC107'),
             # 3. Language badge update (using helper)
             lambda line: _update_language_badge_line(line, languages),
+            update_unassigned,
             # 4. Timestamp update
-            lambda line: f"<!-- Latest Update: {datetime.now(timezone.utc).strftime('%Y-%m-%d')} -->" if "Latest Update:" in line else line,
+            lambda line: (
+                f"**Last refresh** {datetime.now(timezone.utc):%Y-%m-%d %H:%M UTC} · "
+                "[Scan results and rate availability](/data/status.md) <!-- Latest Update: UTC -->"
+                if "Latest Update:" in line else line
+            ),
         ]
 
         # --- Apply rules line by line ---

@@ -1,9 +1,9 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2026-12-28 13:37:29 -->
+<!-- Generated on: 2026-12-28 14:02:03 -->
 
 # Bounties with Unspecified Value
 
-*Report generated: 2026-12-28 13:37:29 UTC*
+*Report generated: 2026-12-28 14:02:03 UTC*
 
 ![Total Bounties: 1](https://img.shields.io/badge/Total%20Bounties-1-blue)
 
@@ -15,7 +15,7 @@
 
 |Organisation|Bounty|Value|Age|Updated|Comments|Primary Language|Target issue|
 |---|---|---|---|---|---|---|---|
-| [ergoplatform](../by_org/ergoplatform.md) | [explorer-backend](https://github.com/ergoplatform/explorer-backend)/[Inconsistent indexing for `timestamp` and `globalIndex` props](https://github.com/ergoplatform/explorer-backend/issues/259) | Not specified | 424d | 80d | 3 | [Scala](../by_language/scala.md) | [Ask to claim](https://github.com/ergoplatform/explorer-backend/issues/259#issuecomment-new)<br>Open PRs [#261](https://github.com/ergoplatform/explorer-backend/pull/261), [#266](https://github.com/ergoplatform/explorer-backend/pull/266), [#267](https://github.com/ergoplatform/explorer-backend/pull/267), [#268](https://github.com/ergoplatform/explorer-backend/pull/268), [#269](https://github.com/ergoplatform/explorer-backend/pull/269), [#271](https://github.com/ergoplatform/explorer-backend/pull/271) |
+| [ergoplatform](../by_org/ergoplatform.md) | [explorer-backend](https://github.com/ergoplatform/explorer-backend)/[Inconsistent indexing for `timestamp` and `globalIndex` props](https://github.com/ergoplatform/explorer-backend/issues/259) | Not specified | 424d | 80d | 3 | [Scala](../by_language/scala.md) | [Discuss](https://github.com/ergoplatform/explorer-backend/issues/259)<br>Open PRs [#261](https://github.com/ergoplatform/explorer-backend/pull/261), [#266](https://github.com/ergoplatform/explorer-backend/pull/266), [#267](https://github.com/ergoplatform/explorer-backend/pull/267), [#268](https://github.com/ergoplatform/explorer-backend/pull/268), [#269](https://github.com/ergoplatform/explorer-backend/pull/269), [#271](https://github.com/ergoplatform/explorer-backend/pull/271) |
 
 [View summary of bounties with unspecified value in summary file →](../summary.md#bounties-with-unspecified-value)
 

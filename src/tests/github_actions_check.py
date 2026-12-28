@@ -9,11 +9,7 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 
 
 def test_required_workflows_exist() -> bool:
-    required = {
-        "update-bounties.yml",
-        "triage-submission-prs.yml",
-        "ops-status.yml",
-    }
+    required = {"update-bounties.yml"}
     existing = {path.name for path in WORKFLOWS.glob("*.yml")}
     missing = sorted(required - existing)
     if missing:
@@ -23,7 +19,10 @@ def test_required_workflows_exist() -> bool:
 
 
 def test_removed_workflows_stay_removed() -> bool:
-    removed = {"tag-author.yml", "validate-submission-status.yml", "update-on-merge.yml", "update-payment-status.yml"}
+    removed = {
+        "ops-status.yml", "triage-submission-prs.yml", "tag-author.yml",
+        "validate-submission-status.yml", "update-on-merge.yml", "update-payment-status.yml",
+    }
     existing = {path.name for path in WORKFLOWS.glob("*.yml")}
     unexpected = sorted(removed & existing)
     if unexpected:
@@ -37,7 +36,7 @@ def test_no_known_bad_workflow_refs() -> bool:
     bad = [
         "tj-actions/changed-files", "PAT_TOKEN", "continue-on-error: true",
         "--close-invalid", "--close-stale", "--request-reviewer", "--apply-labels",
-        "pull_request_target:", "pull-requests: write",
+        "pull_request_target:", "pull-requests: write", "issues: write", "update_ops_issue.py",
     ]
     found = [item for item in bad if item in text]
     if found:
@@ -51,8 +50,8 @@ def test_workflow_script_paths_exist() -> bool:
         ROOT / "src" / "bounty_finder.py",
         ROOT / "src" / "tests" / "run_bounty_check.py",
         ROOT / "src" / "target_issue.py",
-        ROOT / "scripts" / "triage_submission_prs.py",
-        ROOT / "scripts" / "update_ops_issue.py",
+        ROOT / "src" / "refresh_status.py",
+        ROOT / "test.sh",
     ]
     missing = [str(path.relative_to(ROOT)) for path in paths if not path.exists()]
     if missing:

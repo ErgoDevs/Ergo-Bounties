@@ -5,7 +5,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        For claims, eligibility, review or payment, contact the project that posted the bounty.
+        This automated directory is unmonitored. A report here may receive no reply.
+        For claims, eligibility, review or payment, [find the project issue](https://github.com/ErgoDevs/Ergo-Bounties/blob/main/data/all.md) and ask there.
+        For a missing listing, [check the scan time](https://github.com/ErgoDevs/Ergo-Bounties/blob/main/data/status.md) first.
         Please leave wallets and private contact details out of bug reports.
   - type: input
     id: url

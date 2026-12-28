@@ -6,6 +6,11 @@ import re
 import sys
 from pathlib import Path
 
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from src.refresh_status import generated_at
+
 try:
     from colorama import Fore, Style, init
 
@@ -114,6 +119,7 @@ def validate_output_files(bounties_dir: Path) -> bool:
 
     key_files = [
         "all.md",
+        "status.md",
         "proposals.md",
         "unassigned.md",
         "possibly-resolved.md",
@@ -137,6 +143,27 @@ def validate_output_files(bounties_dir: Path) -> bool:
             overall_success = False
 
     all_bounties = bounties_dir / "all.md"
+    report = bounties_dir / "status.md"
+    stamp = generated_at(all_bounties)
+    if stamp is None or generated_at(report) != stamp:
+        print_status("Checking status timestamp", False, "Status must match the current directory scan.")
+        overall_success = False
+    if report.is_file():
+        status_text = report.read_text(encoding="utf-8")
+        for name in ("all.md", "unassigned.md", "possibly-resolved.md", "proposals.md"):
+            view = bounties_dir / name
+            if not view.is_file():
+                continue
+            view_text = view.read_text(encoding="utf-8")
+            if name == "proposals.md":
+                count = sum(line.startswith("- [") and bool(ISSUE_LINK.search(line))
+                            for line in view_text.splitlines())
+            else:
+                count = count_bounty_table_rows(view_text)
+            if f"]({name}) | {count} |" not in status_text:
+                print_status(f"Checking status count for {name}", False, f"Expected {count}.")
+                overall_success = False
+
     no_listings = all_bounties.exists() and count_bounty_table_rows(all_bounties.read_text(encoding="utf-8")) == 0
     for subdir_name in ["by_language", "by_currency", "by_org"]:
         subdir_path = bounties_dir / subdir_name

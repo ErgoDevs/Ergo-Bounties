@@ -3,6 +3,12 @@
 import re
 
 
+def has_linked_work(bounty):
+    """A same-project PR is evidence of work, never an assignment or a payout."""
+    references = bounty.get("pr_references") or {}
+    return bool(references.get("open") or references.get("merged"))
+
+
 def has_bounty_label(labels):
     """Require an upstream label to publish a reward. A proposal title is insufficient."""
     return any(

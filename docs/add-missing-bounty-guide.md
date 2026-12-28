@@ -12,5 +12,6 @@ The next daily scan lists proposals from tracked projects on the [proposals page
 
 - Check that the issue is public, open and labelled, and that it is an issue rather than a work PR.
 - Check [tracked organizations](/src/config/tracked_orgs.json) and [individual repositories](/src/config/tracked_repos.json). New repositories in tracked organizations are discovered automatically.
-- If a labelled issue is still missing after the daily refresh, [report a directory bug](https://github.com/ErgoDevs/Ergo-Bounties/issues/new?template=missing-bounty.yml) with the source URL.
-- For a project outside the scan, a directory configuration PR can add `{"owner": "org", "repo": "project"}` to `src/config/tracked_repos.json`. The target issue supplies all bounty details.
+- Check the [latest scan](/data/status.md) against the time the project added the label. If the data is old, use the original issue and check the [refresh workflow](https://github.com/ErgoDevs/Ergo-Bounties/actions/workflows/update-bounties.yml).
+- For a project outside the scan, keep claim and payment discussions on the project's issue. Directory inclusion is optional.
+- Keep using the target issue even if a listing is missing. Directory collaborators can [record a scanner bug](https://github.com/ErgoDevs/Ergo-Bounties/issues/new?template=missing-bounty.yml) with the source URL. The directory is unmonitored.

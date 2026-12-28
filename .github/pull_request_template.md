@@ -1,4 +1,4 @@
-<!-- Bounty claims and work PRs belong in the target project. See docs/bounty-submission-guide.md. -->
+**This directory is automated and unmonitored.** For a bounty, [find the target issue](https://github.com/ErgoDevs/Ergo-Bounties/blob/main/data/all.md) and submit your change to that project. Follow [the claim guide](https://github.com/ErgoDevs/Ergo-Bounties/blob/main/docs/bounty-submission-guide.md) for review or payment. Keep wallet addresses private.
 
 ## Directory change
 

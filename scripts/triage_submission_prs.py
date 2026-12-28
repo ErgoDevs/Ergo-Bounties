@@ -418,7 +418,7 @@ def select_prs_to_triage(
     submissions: dict[int, list[dict[str, Any]]],
     pr_number: int | None,
 ) -> list[dict[str, Any]]:
-    """For scheduled runs, triage only PRs that actually edit submissions."""
+    """By default, triage only PRs that actually edit submissions."""
     if pr_number:
         return [pr for pr in all_open_prs if pr["number"] == pr_number]
     return [pr for pr in all_open_prs if submissions.get(pr["number"])]
@@ -618,7 +618,7 @@ def close_pr(gh: GitHub, result: dict[str, Any], reason: str) -> None:
 
 
 def collect_results(gh: GitHub, pr_number: int | None = None) -> list[dict[str, Any]]:
-    """Use the same submission-only population for the dashboard and ops issue."""
+    """Use the same submission-only population for local reports."""
     open_prs = gh.get_all(f"/repos/{gh.repo}/pulls?state=open")
     files = pr_files_by_number(gh, open_prs)
     submissions = submission_data_by_pr(gh, open_prs, files)
@@ -633,6 +633,10 @@ def collect_results(gh: GitHub, pr_number: int | None = None) -> list[dict[str, 
 
 def main() -> int:
     args = parse_args()
+    archive = Path(__file__).resolve().parents[1] / "submissions" / "triage.md"
+    if args.write_dashboard and Path(args.write_dashboard).resolve() == archive.resolve():
+        print("Preserve the legacy index. Write the dashboard to a separate file.", file=sys.stderr)
+        return 2
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if not token:
         print("GITHUB_TOKEN or GH_TOKEN is required", file=sys.stderr)

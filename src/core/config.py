@@ -75,45 +75,19 @@ class BountyConfig:
             logger.warning(f"Error loading constants from {constants_path}: {e}")
             return {}
 
-    def _load_json_config(self, filename: str, data_key: str = "items") -> List[Any]:
-        """
-        Helper to load JSON configuration files with fallback path logic.
-
-        Args:
-            filename: The name of the JSON file (e.g., 'tracked_repos.json').
-            data_key: Optional key to extract data from if the JSON is structured (not used here, but good practice).
-
-        Returns:
-            Loaded data as a list, or an empty list on error.
-        """
-        primary_path = Path('src/config') / filename
-        fallback_path = self.bounties_dir / filename # Assumes self.bounties_dir is 'data'
-
-        config_path = primary_path if primary_path.exists() else fallback_path
-
-        if not config_path.exists():
-             logger.error(f"Configuration file not found at {primary_path} or {fallback_path}")
-             return []
-
-        try:
-            with open(config_path, 'r', encoding='utf-8') as f:
-                data = json.load(f)
-                # If data is expected under a specific key (like {"items": [...]}), extract it.
-                # For current files, the root is the list.
-                # data = data.get(data_key, []) if isinstance(data, dict) else data
-
-                if not isinstance(data, list):
-                     logger.error(f"Expected a list in {config_path}, but got {type(data)}")
-                     return []
-
-                logger.info(f"Loaded {len(data)} items from {config_path}")
-                return data
-        except json.JSONDecodeError as e:
-            logger.error(f"Error decoding JSON from {config_path}: {e}")
-            return []
-        except Exception as e:
-            logger.error(f"Error reading {config_path}: {e}")
-            return []
+    def _load_json_config(self, filename: str, fields: tuple[str, ...]) -> List[Dict[str, str]]:
+        """Abort malformed scans. A missing source list must never look like zero projects."""
+        path = Path("src/config") / filename
+        if not path.exists():
+            path = self.bounties_dir / filename
+        entries = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(entries, list) or any(
+            not isinstance(entry, dict)
+            or any(not isinstance(entry.get(key), str) or not entry[key].strip() for key in fields)
+            for entry in entries
+        ):
+            raise ValueError(f"Expected a list of entries with {', '.join(fields)} in {filename}")
+        return entries
 
     def load_tracked_repos(self) -> List[Dict[str, str]]:
         """
@@ -122,7 +96,7 @@ class BountyConfig:
         Returns:
             List of repository objects with 'owner' and 'repo' keys
         """
-        return self._load_json_config('tracked_repos.json')
+        return self._load_json_config('tracked_repos.json', ('owner', 'repo'))
 
     def load_tracked_orgs(self) -> List[Dict[str, str]]:
         """
@@ -131,7 +105,7 @@ class BountyConfig:
         Returns:
             List of organization objects with 'org' key
         """
-        return self._load_json_config('tracked_orgs.json')
+        return self._load_json_config('tracked_orgs.json', ('org',))
 
     def is_valid(self) -> bool:
         """
@@ -144,11 +118,11 @@ class BountyConfig:
             logger.error("Invalid configuration: Missing GitHub token")
             return False
             
-        tracked_repos = self.load_tracked_repos()
-        if not tracked_repos:
-            logger.error("Invalid configuration: No tracked repositories found")
+        repos = self.load_tracked_repos()
+        orgs = self.load_tracked_orgs()
+        if not repos and not orgs:
+            logger.error("Invalid configuration: No tracked repositories or organizations")
             return False
-            
         return True
     
     def ensure_directories(self) -> None:

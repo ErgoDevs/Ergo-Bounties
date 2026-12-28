@@ -37,8 +37,8 @@ from ..utils.markdown import (
     generate_standard_bounty_table,
     upstream_status,
     target_issue_url,
-    update_readme_badges,
     wrap_with_guardrails,
+    update_readme_badges,
     add_footer_buttons,
     # format_currency_filename, # Removed, use get_currency_filename
     format_currency_link,
@@ -46,6 +46,7 @@ from ..utils.markdown import (
     format_language_link
 )
 from ..api.currency_client import CurrencyClient
+from ..target_issue import has_linked_work
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -394,6 +395,7 @@ def _generate_markdown_page(
         logger.debug(f"Successfully wrote {filename}")
     except Exception as e:
         logger.error(f"Error writing file {filename}: {e}")
+        raise
 
 
 def generate_language_files(
@@ -547,6 +549,7 @@ def generate_currency_files(
             logger.debug(f"Successfully wrote {currency_file}")
         except Exception as e:
             logger.error(f"Error writing file {currency_file}: {e}")
+            raise
 
 
     # Don't forget the "Not specified" currency
@@ -583,7 +586,8 @@ def generate_currency_files(
                 f.write(final_content)
             logger.debug(f"Successfully wrote {not_specified_file}")
         except Exception as e:
-             logger.error(f"Error writing file {not_specified_file}: {e}")
+            logger.error(f"Error writing file {not_specified_file}: {e}")
+            raise
 
 
     logger.info(f"Generated {len(currencies_dict) + (1 if not_specified_bounties else 0)} currency-specific files")
@@ -751,6 +755,7 @@ def generate_high_value_bounties_file(
         logger.info(f"Generated high-value bounties file with {len(high_value_bounties)} bounties")
     except Exception as e:
         logger.error(f"Error writing file {high_value_file}: {e}")
+        raise
 
 
 def generate_main_file(
@@ -809,6 +814,7 @@ def generate_main_file(
         logger.info("Generated main bounty file")
     except Exception as e:
         logger.error(f"Error writing file {md_file}: {e}")
+        raise
 
 
 def generate_bounty_discovery_files(
@@ -857,7 +863,11 @@ def generate_bounty_discovery_files(
             nav_relative_path="",
             sort_by=sort_by,
             extra_content={
-                "unassigned.md": "Ask the project maintainer before starting. Other contributors may have submitted work.",
+                "unassigned.md": (
+                    f"**With open or merged PR references** {sum(map(has_linked_work, unassigned))} "
+                    f"of {len(unassigned)}. Read recent comments and confirm the remaining scope "
+                    "with the project maintainer before starting."
+                ),
                 "possibly-resolved.md": "Merged PRs reference these open issues. Check the remaining scope with the project maintainer.",
             }.get(filename, ""),
         )
@@ -977,12 +987,6 @@ def generate_summary_file(
         f.write(final_content)
 
     logger.info("Generated summary file")
-
-    # Update README badges
-    # from ..utils.markdown import update_readme_badges # Already imported
-    # Calculate high value count here before passing to update_readme_badges
-    high_value_bounties = find_high_value_bounties(bounty_data, conversion_rates) # Use default threshold
-    update_readme_badges(total_bounties, total_value, len(high_value_bounties), languages)
 
 
 def generate_proposals_file(proposals: List[Dict[str, Any]], bounties_dir: str) -> None:

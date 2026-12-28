@@ -11,6 +11,7 @@ are used throughout the application for calculating bounty values.
 """
 
 import logging
+import math
 from typing import Dict, List, Any, Optional
 
 from src.api.base_client import BaseClient
@@ -60,7 +61,10 @@ class CurrencyClient(BaseClient):
 
         # Preserve existing estimates, but identify each rate that was not fetched.
         defaults = {"SigUSD": 0.819389, "GORT": 12.76516, "RSN": 18.563417, "gGOLD": 84.032555}
-        self.fallback_currencies = defaults.keys() - self.rates.keys()
+        self.fallback_currencies = {
+            symbol for symbol in defaults
+            if not math.isfinite(self.rates.get(symbol, 0)) or self.rates.get(symbol, 0) <= 0
+        }
         for currency in self.fallback_currencies:
             self.rates[currency] = defaults[currency]
         self.rates["BENE"] = self.rates["SigUSD"]

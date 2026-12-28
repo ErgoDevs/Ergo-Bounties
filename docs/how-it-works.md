@@ -1,6 +1,6 @@
 # How the directory works
 
-Every day at 00:00 UTC, [Update Bounties](/.github/workflows/update-bounties.yml) runs `python -m src.bounty_finder`, validates the output, and publishes changed reports and README badges. It reads public issues and PRs without posting to any target repository.
+[Update Bounties](/.github/workflows/update-bounties.yml) checks for a successful publication at 02:17 and 14:17 UTC. The first successful run each UTC day publishes the directory. If a run fails or is missed, the next scheduled run tries again. A manual dispatch forces a refresh. The scanner reads public issues and PRs without posting to any target repository.
 
 ## What gets listed
 
@@ -12,12 +12,12 @@ Every day at 00:00 UTC, [Update Bounties](/.github/workflows/update-bounties.yml
 
 ## Reading the numbers
 
-The [summary](/data/summary.md) totals labelled open issues, including assigned work and [possible partial fixes](/data/possibly-resolved.md). Unassigned means no assignment or claim label was found. Recent comments and PRs can still indicate work in progress.
+The [summary](/data/summary.md) totals labelled open issues, including assigned work and [possible partial fixes](/data/possibly-resolved.md). Unassigned means no assignment or claim label was found. The [scan report](/data/status.md) counts unassigned issues with linked work. The action opens the discussion first if there are comments, PR references, a status, an assignee or an unavailable history check.
 
 Values in ERG are estimates. The generator uses [conversion rates](/data/currency_prices.md) and configured fallback rates when a price source is unavailable. Confirm the actual amount and currency with the project.
 
 ## Earlier submissions
 
-The [legacy dashboard](/submissions/triage.md) checks submission PRs daily at 09:00 UTC. It links to each original issue and work PR. It cannot assign a target issue, approve a payment or override a project decision. The [weekly ops issue](https://github.com/ErgoDevs/Ergo-Bounties/issues/40) uses the same set of submissions.
+The [legacy index](/submissions/triage.md) preserves the original project links for 30 requests plus the 22 submissions reported in [#196](https://github.com/ErgoDevs/Ergo-Bounties/issues/196). It stays available after the directory PRs close. The target project records decisions. The [scan report](/data/status.md) replaces the weekly ops issue.
 
 See the [maintainer runbook](maintainer-runbook.md) for validation, retries and local commands.

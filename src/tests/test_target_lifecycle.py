@@ -52,10 +52,22 @@ def test_proposal_to_payment_and_withdrawal(tmp_path, monkeypatch):
     assert url not in Path("data/proposals.md").read_text()
     assert "Open%20Bounties-1%2B" in readme.read_text()
 
-    issue["assignees"] = [{"login": "sam"}]
+    status_file = Path("data/status.md")
+    valid = status_file.read_text()
+    for invalid in (valid.replace("Generated on:", "Missing:"), valid.replace("(all.md) | 1 |", "(all.md) | 9 |")):
+        status_file.write_text(invalid)
+        assert not run_bounty_check.validate_output_files(Path("data"))
+    status_file.write_text(valid)
+
+    assert "**0 of 1** [unassigned issues]" in readme.read_text()
     references["open"] = [18]
+    assert f"[Discuss]({url})" in refresh()
+    assert "**1 of 1** [unassigned issues]" in readme.read_text()
+
+    issue["assignees"] = [{"login": "sam"}]
     page = refresh()
     assert "Assigned" in page and "sam" in page and "/pull/18" in page
+    assert "no unassigned issues" in readme.read_text()
     assert url not in Path("data/unassigned.md").read_text()
 
     references.update(open=[], merged=[18])

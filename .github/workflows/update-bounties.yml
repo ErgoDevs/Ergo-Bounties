@@ -2,53 +2,64 @@ name: Update Bounties
 
 on:
   schedule:
-    - cron: '0 0 * * *'  # Run daily
-  push:
-    branches: [ update ]
-  workflow_dispatch:  # Allow manual trigger
+    - cron: '17 2,14 * * *'
+  workflow_dispatch:
 
 concurrency: bounty-directory-publish
 
 jobs:
   update-bounties:
+    if: github.repository == 'ErgoDevs/Ergo-Bounties' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
       contents: write
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Check out the current directory
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: Retry only if today's publication is missing
+        id: refresh
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            echo "due=true" >> "$GITHUB_OUTPUT"
+          else
+            python3 -m src.refresh_status >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        if: steps.refresh.outputs.due == 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.10'
+          python-version: '3.12'
+          cache: pip
 
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
+        if: steps.refresh.outputs.due == 'true'
+        run: python -m pip install -r requirements.txt
 
-      - name: Run bounty finder
+      - name: Read public target issues and generate the directory
+        if: steps.refresh.outputs.due == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          python -m src.bounty_finder
+        run: python -m src.bounty_finder
 
-      - name: Validate generated output
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          python -m src.tests.run_bounty_check
+      - name: Check generated files and run offline tests
+        if: steps.refresh.outputs.due == 'true'
+        run: ./test.sh
 
-      - name: Commit and push if changes
+      - name: Publish only validated reports
+        if: steps.refresh.outputs.due == 'true'
         run: |
           git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add data/ README.md
-          if git diff --cached --quiet; then
-            echo "No bounty data changes."
-          else
-            git commit -m "Update bounties: $(date +'%Y-%m-%d %H:%M')"
-            git push
+          if ! git diff --cached --quiet; then
+            git diff --cached --check
+            git commit -m "Update bounties: $(date -u +'%Y-%m-%d %H:%M')"
+            git push origin HEAD:main
           fi
+          sed -E "s#\\]\\(([[:alnum:]_-]+\\.md)\\)#]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/data/\\1)#g" \
+            data/status.md >> "$GITHUB_STEP_SUMMARY"

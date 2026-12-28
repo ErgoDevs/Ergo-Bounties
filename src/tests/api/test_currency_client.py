@@ -70,6 +70,22 @@ def test_missing_prices_are_explicit_and_rechecked_next_run(monkeypatch):
     assert client.fallback_currencies == {"RSN", "GORT", "gGOLD"}
 
 
+def test_bad_market_or_oracle_values_cannot_corrupt_the_directory(monkeypatch):
+    client = CurrencyClient()
+    markets = [
+        {"baseSymbol": "ERG", "quoteSymbol": "SigUSD", "lastPrice": "nan"},
+        {"baseSymbol": "ERG", "quoteSymbol": "GORT", "lastPrice": "-1"},
+        {"baseSymbol": "ERG", "quoteSymbol": "RSN", "lastPrice": "0"},
+    ]
+    oracle = {"items": [{"additionalRegisters": {"R4": {"renderedValue": "inf"}}}]}
+    monkeypatch.setattr(client.session, "get", lambda url, timeout: MockResponse(
+        200, markets if url == client.SPECTRUM_API_URL else oracle
+    ))
+    rates = client.get_all_rates()
+    assert client.fallback_currencies == {"SigUSD", "BENE", "RSN", "GORT", "gGOLD"}
+    assert all(0 < value < float("inf") for value in rates.values())
+
+
 def test_fetch_gold_price_reads_oracle_register(monkeypatch):
     client = CurrencyClient()
     oracle_payload = {

@@ -1,9 +1,9 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2026-12-28 13:37:29 -->
+<!-- Generated on: 2026-12-28 14:02:03 -->
 
 # GORT (Governance Token) Bounties
 
-*Report generated: 2026-12-28 13:37:29 UTC*
+*Report generated: 2026-12-28 14:02:03 UTC*
 
 ![Total Bounties: 5](https://img.shields.io/badge/Total%20Bounties-5-blue) ![Total Value: 137.09 ERG](https://img.shields.io/badge/Total%20Value-137.09%20ERG-green)
 
@@ -19,11 +19,11 @@
 
 |Organisation|Bounty|Value|Age|Updated|Comments|Primary Language|Target issue|
 |---|---|---|---|---|---|---|---|
-| [BetterMoneyLabs](../by_org/bettermoneylabs.md) | [chaincash](https://github.com/BetterMoneyLabs/chaincash)/[Reserve contract for custom tokens](https://github.com/BetterMoneyLabs/chaincash/issues/3) | 500 GORT (~Σ39) | 1144d | 1122d | 0 | [Scala](../by_language/scala.md) | [Ask to claim](https://github.com/BetterMoneyLabs/chaincash/issues/3#issuecomment-new)<br>Open PRs [#13](https://github.com/BetterMoneyLabs/chaincash/pull/13), [#21](https://github.com/BetterMoneyLabs/chaincash/pull/21) |
+| [BetterMoneyLabs](../by_org/bettermoneylabs.md) | [chaincash](https://github.com/BetterMoneyLabs/chaincash)/[Reserve contract for custom tokens](https://github.com/BetterMoneyLabs/chaincash/issues/3) | 500 GORT (~Σ39) | 1144d | 1122d | 0 | [Scala](../by_language/scala.md) | [Discuss](https://github.com/BetterMoneyLabs/chaincash/issues/3)<br>Open PRs [#13](https://github.com/BetterMoneyLabs/chaincash/pull/13), [#21](https://github.com/BetterMoneyLabs/chaincash/pull/21) |
 | [BetterMoneyLabs](../by_org/bettermoneylabs.md) | [chaincash-rs](https://github.com/BetterMoneyLabs/chaincash-rs)/[Improve Project CI/CD Process](https://github.com/BetterMoneyLabs/chaincash-rs/issues/46) | 500 GORT (~Σ39) | 887d | 886d | 1 | [Rust](../by_language/rust.md) | [Discuss](https://github.com/BetterMoneyLabs/chaincash-rs/issues/46)<br>Assigned<br>laruh<br>Open PRs [#66](https://github.com/BetterMoneyLabs/chaincash-rs/pull/66) |
-| [BetterMoneyLabs](../by_org/bettermoneylabs.md) | [chaincash-rs](https://github.com/BetterMoneyLabs/chaincash-rs)/[Use sigma-rust for wallet functionality](https://github.com/BetterMoneyLabs/chaincash-rs/issues/42) | 500 GORT (~Σ39) | 1108d | 1082d | 0 | [Rust](../by_language/rust.md) | [Ask to claim](https://github.com/BetterMoneyLabs/chaincash-rs/issues/42#issuecomment-new)<br>Open PRs [#68](https://github.com/BetterMoneyLabs/chaincash-rs/pull/68) |
+| [BetterMoneyLabs](../by_org/bettermoneylabs.md) | [chaincash-rs](https://github.com/BetterMoneyLabs/chaincash-rs)/[Use sigma-rust for wallet functionality](https://github.com/BetterMoneyLabs/chaincash-rs/issues/42) | 500 GORT (~Σ39) | 1108d | 1082d | 0 | [Rust](../by_language/rust.md) | [Discuss](https://github.com/BetterMoneyLabs/chaincash-rs/issues/42)<br>Open PRs [#68](https://github.com/BetterMoneyLabs/chaincash-rs/pull/68) |
 | [BetterMoneyLabs](../by_org/bettermoneylabs.md) | [chaincash-rs](https://github.com/BetterMoneyLabs/chaincash-rs)/[Add openapi schema and swagger ui](https://github.com/BetterMoneyLabs/chaincash-rs/issues/28) | 200 GORT (~Σ15) | 1129d | 840d | 3 | [Rust](../by_language/rust.md) | [Discuss](https://github.com/BetterMoneyLabs/chaincash-rs/issues/28)<br>Assigned<br>sethdusek<br>Open PRs [#67](https://github.com/BetterMoneyLabs/chaincash-rs/pull/67) |
-| [BetterMoneyLabs](../by_org/bettermoneylabs.md) | [chaincash-rs](https://github.com/BetterMoneyLabs/chaincash-rs)/[Unlock nodes wallet if locked](https://github.com/BetterMoneyLabs/chaincash-rs/issues/31) | 50 GORT (~Σ3) | 1128d | 1117d | 0 | [Rust](../by_language/rust.md) | [Ask to claim](https://github.com/BetterMoneyLabs/chaincash-rs/issues/31#issuecomment-new)<br>Open PRs [#65](https://github.com/BetterMoneyLabs/chaincash-rs/pull/65) |
+| [BetterMoneyLabs](../by_org/bettermoneylabs.md) | [chaincash-rs](https://github.com/BetterMoneyLabs/chaincash-rs)/[Unlock nodes wallet if locked](https://github.com/BetterMoneyLabs/chaincash-rs/issues/31) | 50 GORT (~Σ3) | 1128d | 1117d | 0 | [Rust](../by_language/rust.md) | [Discuss](https://github.com/BetterMoneyLabs/chaincash-rs/issues/31)<br>Open PRs [#65](https://github.com/BetterMoneyLabs/chaincash-rs/pull/65) |
 
 
 ---

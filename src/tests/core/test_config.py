@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from src.core.config import BountyConfig
 
 
@@ -34,4 +36,14 @@ def test_load_json_config_requires_list(tmp_path, monkeypatch):
 
     config = BountyConfig()
 
-    assert config.load_tracked_repos() == []
+    with pytest.raises(ValueError, match="tracked_repos.json"):
+        config.load_tracked_repos()
+
+
+@pytest.mark.parametrize("content", ["{}", '[{"org": ""}]', "[null]", "[] trailing"])
+def test_invalid_organization_input_cannot_silently_reduce_scan(tmp_path, monkeypatch, content):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("GITHUB_TOKEN", "test")
+    (tmp_path / "tracked_orgs.json").write_text(content, encoding="utf-8")
+    with pytest.raises(ValueError):
+        BountyConfig(tmp_path).load_tracked_orgs()

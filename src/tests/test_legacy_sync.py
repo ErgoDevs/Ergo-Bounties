@@ -2,6 +2,7 @@ import base64
 import datetime as dt
 import io
 import json
+import re
 from unittest.mock import Mock
 from urllib.error import HTTPError, URLError
 
@@ -196,8 +197,35 @@ def test_ops_uses_generated_timestamp_instead_of_checkout_time(tmp_path):
     assert 48 <= ops.file_age_hours(report) < 49
 
 
-def test_ops_only_updates_its_own_issue(gh):
-    item = {"title": ops.TITLE, "body": ops.MARKER}
-    gh.get_all.return_value = [dict(item, number=1, pull_request={}), dict(item, number=2, body=""), dict(item, number=40)]
-    ops.upsert_ops_issue(gh, "report")
-    gh.request.assert_called_once_with("PATCH", "/repos/org/directory/issues/40", {"body": "report"})
+@pytest.mark.parametrize("args", [[], ["--dry-run"]])
+def test_ops_report_cannot_create_or_edit_an_issue(gh, monkeypatch, capsys, args):
+    monkeypatch.setenv("GITHUB_TOKEN", "test")
+    monkeypatch.setattr(ops, "GitHub", Mock(return_value=gh))
+    monkeypatch.setattr(ops, "collect_results", Mock(return_value=[]))
+    monkeypatch.setattr("sys.argv", ["ops", *args])
+    assert ops.main() == 0
+    assert "Open legacy submission PRs: 0" in capsys.readouterr().out
+    gh.request.assert_not_called()
+
+
+def test_archive_preserves_both_request_groups_and_upstream_links():
+    index = (ops.ROOT / "submissions" / "triage.md").read_text(encoding="utf-8")
+    first, earlier = index.split("## Earlier download incident")
+    seen = set()
+    for group, size in ((first, 30), (earlier, 22)):
+        rows = [line for line in group.splitlines() if line.startswith("| [#")]
+        assert len(rows) == size
+        for row in rows:
+            local, issue, work = re.findall(r"\]\((https://github\.com/[\w.-]+/[\w.-]+/(?:pull|issues)/\d+)\)", row)
+            assert local.startswith("https://github.com/ErgoDevs/Ergo-Bounties/pull/")
+            assert "/issues/" in issue and "/pull/" in work
+            assert local not in seen
+            seen.add(local)
+
+
+def test_legacy_dashboard_cannot_overwrite_archive(monkeypatch, tmp_path, capsys):
+    link = tmp_path / "link.md"
+    link.symlink_to(ops.ROOT / "submissions" / "triage.md")
+    monkeypatch.setattr("sys.argv", ["triage", "--write-dashboard", str(link)])
+    assert triage.main() == 2
+    assert "Preserve the legacy index" in capsys.readouterr().err
