@@ -59,6 +59,16 @@ def test_open_existing_discussions_before_asking_to_claim():
         assert "#issuecomment-new" not in action
 
 
+def test_unassigned_sorts_checked_issues_first_even_when_other_rewards_are_larger(tmp_path):
+    checked = bounty(19, amount="10", pr_references={"open": [], "merged": []})
+    rows = [bounty(20), bounty(21, pr_references=None), checked]
+    generate_bounty_discovery_files(rows, {}, len(rows), str(tmp_path))
+    page = (tmp_path / "unassigned.md").read_text()
+    assert "**1 of 3** have no open or merged PR references" in page
+    assert page.index(checked["url"]) < min(page.index(b["url"]) for b in rows[:2])
+    assert page.count("Ask to claim") == 1
+
+
 def test_claim_links_must_match_exact_issue_and_project():
     for url in ("https://github.com/other/repo/issues/42", "https://github.com/org/repo/pull/42",
                 "https://github.com/org/repo/issues/421", "https://github.com/org/repo/issues/42) [test](bad"):

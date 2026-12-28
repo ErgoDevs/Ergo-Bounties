@@ -62,10 +62,21 @@ class GitHubClient(BaseClient):
         all_items = []
         current_url: Optional[str] = url
         page_num = 1
+        seen = set()
 
         logger.debug(f"Fetching paginated {item_type} starting with URL: {current_url}")
 
         while current_url:
+            # Never forward the authenticated session to a pagination host from a Link header.
+            if not isinstance(current_url, str) or not (
+                current_url.startswith(self.base_url + "/")
+                or (current_url.startswith("/") and not current_url.startswith("//"))
+            ):
+                raise RequestException(f"Invalid pagination URL for {item_type}")
+            absolute_url = self.base_url + current_url if current_url.startswith("/") else current_url
+            if absolute_url in seen:
+                raise RequestException(f"Repeated pagination URL for {item_type}")
+            seen.add(absolute_url)
             data, links = self._make_json_request(current_url)
             if not isinstance(data, list):
                 raise RequestException(f"Incomplete {item_type} response at {current_url}")
@@ -73,7 +84,12 @@ class GitHubClient(BaseClient):
             logger.debug("Page %d: Fetched %d %s", page_num, len(data), item_type)
 
             # Get the URL for the next page
-            current_url = links.get("next", {}).get("url") if links else None
+            if not links or "next" not in links:
+                break
+            next_link = links["next"]
+            if not isinstance(next_link, dict) or not next_link.get("url"):
+                raise RequestException(f"Incomplete pagination for {item_type}")
+            current_url = next_link["url"]
             page_num += 1
 
         logger.info(f"Finished fetching paginated {item_type}. Total items: {len(all_items)}")

@@ -11,7 +11,9 @@ Use the issue in the repository that owns the work. The scheduled scan reads pub
 | Add `bounty:review` or `bounty:approved` | In review or approved |
 | Close the issue, remove the bounty label, or add `bounty:paid` or `bounty:cancelled` | Removed from open listings and totals |
 
-Keep the original bounty label alongside any optional status label. Remove superseded status labels when work changes hands. To reopen a claim, clear assignments and status labels and keep the issue open with its bounty label.
+Use one amount label for a single reward. When the amount changes, replace the old label. If you use multiple amount labels, the directory shows all amounts and leaves the issue out of the ERG estimate. Describe any tiers or alternatives on the issue.
+
+Keep the bounty label alongside any optional status label. Remove superseded status labels when work changes hands. To reopen a claim, clear assignments and status labels and keep the issue open with its bounty label.
 
 ## Reviewing work
 

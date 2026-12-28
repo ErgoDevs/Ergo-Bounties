@@ -1,5 +1,5 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2026-12-28 15:35:09 -->
+<!-- Generated on: 2026-12-28 16:27:03 -->
 
 # Featured Bounties
 
@@ -7,18 +7,18 @@
 
 [![All Bounties](https://img.shields.io/badge/All%20Bounties-87-blue)](all.md) [![By Language](https://img.shields.io/badge/By%20Language-4-green)](summary.md#languages) [![By Currency](https://img.shields.io/badge/By%20Currency-7-yellow)](summary.md#currencies) [![By Organization](https://img.shields.io/badge/By%20Organization-5-orange)](summary.md#projects) [![Unassigned](https://img.shields.io/badge/Unassigned-Check%20first-teal)](unassigned.md) [![New](https://img.shields.io/badge/New-Recent-blueviolet)](new-bounties.md) [![Active](https://img.shields.io/badge/Recently%20Active-Updated-success)](recently-active.md) [![Starter](https://img.shields.io/badge/Starter-Friendly-brightgreen)](starter-bounties.md) [![Stale](https://img.shields.io/badge/Stale-180d%2B-lightgrey)](stale-bounties.md)
 
-## Top Bounties by Value
+## Top Bounties by Estimated Value
 
-| Bounty | Organization | Value | Currency | Target issue |
+| Bounty | Organization | Estimate | Reward | Target issue |
 |--------|--------------|-------|----------|--------------|
-| [Finish SigmaMap implementation](https://github.com/ergoplatform/sigmastate-interpreter/issues/1067) | [ergoplatform](by_org/ergoplatform.md) | 1220.42 ERG | [SigUSD ($1)](by_currency/sigusd.md) | [Discuss](https://github.com/ergoplatform/sigmastate-interpreter/issues/1067)<br>Assigned<br>ccellado<br>Open PRs [#1070](https://github.com/ergoplatform/sigmastate-interpreter/pull/1070), [#1107](https://github.com/ergoplatform/sigmastate-interpreter/pull/1107), [#1122](https://github.com/ergoplatform/sigmastate-interpreter/pull/1122), [#1219](https://github.com/ergoplatform/sigmastate-interpreter/pull/1219) |
-| [Implement UTXO set scan](https://github.com/ergoplatform/ergo/issues/2034) | [ergoplatform](by_org/ergoplatform.md) | 1220.42 ERG | [SigUSD ($1)](by_currency/sigusd.md) | [Discuss](https://github.com/ergoplatform/ergo/issues/2034)<br>Assigned<br>jellymlg<br>Open PRs [#2072](https://github.com/ergoplatform/ergo/pull/2072), [#2732](https://github.com/ergoplatform/ergo/pull/2732), [#2929](https://github.com/ergoplatform/ergo/pull/2929), [#2944](https://github.com/ergoplatform/ergo/pull/2944) |
+| [Finish SigmaMap implementation](https://github.com/ergoplatform/sigmastate-interpreter/issues/1067) | [ergoplatform](by_org/ergoplatform.md) | 6,539.91 ERG | 1000 [SigUSD](by_currency/sigusd.md) | [Discuss](https://github.com/ergoplatform/sigmastate-interpreter/issues/1067)<br>Assigned<br>ccellado<br>Open PRs [#1070](https://github.com/ergoplatform/sigmastate-interpreter/pull/1070), [#1107](https://github.com/ergoplatform/sigmastate-interpreter/pull/1107), [#1122](https://github.com/ergoplatform/sigmastate-interpreter/pull/1122), [#1219](https://github.com/ergoplatform/sigmastate-interpreter/pull/1219) |
+| [Implement UTXO set scan](https://github.com/ergoplatform/ergo/issues/2034) | [ergoplatform](by_org/ergoplatform.md) | 6,539.91 ERG | 1000 [SigUSD](by_currency/sigusd.md) | [Discuss](https://github.com/ergoplatform/ergo/issues/2034)<br>Assigned<br>jellymlg<br>Open PRs [#2072](https://github.com/ergoplatform/ergo/pull/2072), [#2732](https://github.com/ergoplatform/ergo/pull/2732), [#2929](https://github.com/ergoplatform/ergo/pull/2929), [#2944](https://github.com/ergoplatform/ergo/pull/2944) |
 
-## Weekly Summary
+## Scan Summary
 
-| Date | Open Bounties | Total Value |
+| Date | Open Bounties | [Estimated value](status.md#conversion-estimates) |
 |------|--------------|-------------|
-| [Dec 28, 2026](/data/all.md#all-bounties) | 87 | 37,323.24 ERG |
+| [Dec 28, 2026](all.md#all-bounties) | 87 | 169,647.72 ERG |
 
 
 

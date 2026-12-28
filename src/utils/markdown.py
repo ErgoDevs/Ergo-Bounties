@@ -17,11 +17,12 @@ from typing import Dict, List, Any, Optional
 from datetime import datetime, timezone
 from urllib.parse import urlparse
 
-from ..target_issue import has_linked_work
+from ..target_issue import has_linked_work, no_referenced_work
 from .common import (
     format_navigation_badges,
     add_footer_buttons,
-    get_currency_filename, # Use renamed function
+    get_currency_filename,
+    get_language_filename,
     format_currency_link,
     format_organization_link,
     format_language_link,
@@ -76,8 +77,14 @@ def upstream_status(bounty: Dict[str, Any]) -> str:
             if links:
                 parts.append(f"{caption} {', '.join(links)}")
     # Jump to the composer only on a fresh issue. Otherwise read the discussion first.
-    if (status == "open" and not assignees and not bounty.get("comments")
-            and references is not None and not has_linked_work(bounty)):
+    if bounty.get("locked") or status == "locked":
+        action = f"[View issue]({url})"
+        if status != "locked":
+            parts.append("Locked")
+    elif (status == "open" and not assignees and not bounty.get("comments")
+            and bounty.get("amount") not in (None, "Not specified", "Ongoing")
+            and len(bounty.get("reward_options", ())) <= 1
+            and no_referenced_work(bounty)):
         action = f"[Ask to claim]({url}#issuecomment-new)"
     else:
         action = f"[Discuss]({url})"
@@ -143,7 +150,7 @@ def generate_filter_section(
     content += "**By Programming Language:** "
     lang_links = []
     for lang_name, lang_bounties_list in languages.items():
-        lang_links.append(f"[{lang_name} ({len(lang_bounties_list)})]({path_prefix}by_language/{lang_name.lower()}.md)")
+        lang_links.append(f"[{lang_name} ({len(lang_bounties_list)})]({path_prefix}by_language/{get_language_filename(lang_name)}.md)")
     content += " • ".join(lang_links)
     content += "\n\n"
     
@@ -186,7 +193,7 @@ def generate_standard_bounty_table(
     Returns:
         Formatted bounty table as markdown
     """
-    from ..api.currency_client import CurrencyClient
+    from ..api.currency_client import erg_value
 
     # Dynamically build header and separator
     header_parts = []
@@ -204,10 +211,6 @@ def generate_standard_bounty_table(
 
     content = "|" + "|".join(header_parts) + "|\n"
     content += "|" + "|".join(separator_parts) + "|\n"
-
-    # Set up currency client for conversions
-    currency_client = CurrencyClient()
-    currency_client.rates = conversion_rates
 
     def parse_github_date(value: str):
         if not value:
@@ -231,7 +234,10 @@ def generate_standard_bounty_table(
             return parse_github_date(bounty.get("updated_at", "")) or datetime.min.replace(tzinfo=timezone.utc)
         if sort_by == "old":
             return parse_github_date(bounty.get("created_at", "")) or datetime.max.replace(tzinfo=timezone.utc)
-        return currency_client.calculate_erg_value(bounty["amount"], bounty["currency"])
+        value = erg_value(bounty["amount"], bounty["currency"], conversion_rates)
+        if sort_by == "unassigned":
+            return no_referenced_work(bounty), value
+        return value
 
     sorted_bounties = sorted(bounties, key=sort_key, reverse=(sort_by != "old"))
 
@@ -239,18 +245,24 @@ def generate_standard_bounty_table(
     for bounty in sorted_bounties:
         owner = bounty["owner"]
         repo_name = bounty["repo"]
-        title = bounty["title"]
+        title = bounty["title"].strip()
         amount = bounty["amount"]
         currency = bounty["currency"]
         primary_lang = bounty["primary_lang"]
 
-        erg_value = currency_client.calculate_erg_value(amount, currency)
-        if amount in {"Not specified", "Ongoing"} or erg_value <= 0.0:
+        value = erg_value(amount, currency, conversion_rates)
+        options = bounty.get("reward_options", ())
+        if len(options) > 1:
+            value_display = "Confirm reward · " + " / ".join(f"{n} {unit}" for n, unit in options)
+        elif amount in {"Not specified", "Ongoing"}:
             value_display = str(amount)
         elif currency == "ERG":
-            value_display = f"Σ{int(erg_value)}"
+            value_display = f"Σ{amount}"
+        elif value > 0:
+            estimate = f"~Σ{value:,.2f}" if value >= 0.01 else "<Σ0.01"
+            value_display = f"{amount} {currency} ({estimate})"
         else:
-            value_display = f"{amount} {currency} (~Σ{int(erg_value)})"
+            value_display = f"{amount} {currency} (no ERG quote)"
 
         repo_url = f"https://github.com/{owner}/{repo_name}"
         bounty_display = (
@@ -292,6 +304,7 @@ def update_readme_badges(
     languages: Dict[str, List[Dict[str, Any]]],
     *,
     unassigned: Optional[List[Dict[str, Any]]] = None,
+    priced_count: Optional[int] = None,
 ) -> bool:
     """
     Update the badges in the README.md file.
@@ -346,11 +359,16 @@ def update_readme_badges(
             lambda line: line.replace("/bounties/", "/data/"),
             # 2. Specific badge value updates
             (r'Open%20Bounties-\d+(?:\+|%2B)?-4CAF50', f'Open%20Bounties-{total_bounties}%2B-4CAF50'),
-            (r'Total%20Value-[\d,\.]+%20ERG-2196F3', f'Total%20Value-{total_value:,.2f}%20ERG-2196F3'),
+            (r'(?:Estimated|Total)%20Value-[\d,.]+%20ERG-2196F3', f'Estimated%20Value-{total_value:,.2f}%20ERG-2196F3'),
             (r'High%20Value-\d+(?:\+|%2B)?%20Over%201000%20ERG-FFC107', f'High%20Value-{high_value_count}%2B%20Over%201000%20ERG-FFC107'),
             # 3. Language badge update (using helper)
             lambda line: _update_language_badge_line(line, languages),
             update_unassigned,
+            lambda line: (
+                f"[ERG estimates](/data/status.md#conversion-estimates) cover "
+                f"**{priced_count} of {total_bounties}** issues. <!-- Price coverage -->"
+                if priced_count is not None and "<!-- Price coverage -->" in line else line
+            ),
             # 4. Timestamp update
             lambda line: (
                 f"**Last refresh** {datetime.now(timezone.utc):%Y-%m-%d %H:%M UTC} · "
@@ -368,9 +386,7 @@ def update_readme_badges(
                     processed_line = rule(processed_line)
                 else:
                     pattern, replacement = rule
-                    # Apply regex only if the pattern might be relevant (simple check)
-                    if isinstance(pattern, str) and pattern.split('%')[0] in processed_line:
-                         processed_line = re.sub(pattern, replacement, processed_line)
+                    processed_line = re.sub(pattern, replacement, processed_line)
 
             if processed_line != line:
                 logger.debug(f"Updated README line: {processed_line}")

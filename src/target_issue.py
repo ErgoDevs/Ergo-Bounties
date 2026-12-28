@@ -9,10 +9,15 @@ def has_linked_work(bounty):
     return bool(references.get("open") or references.get("merged"))
 
 
+def no_referenced_work(bounty):
+    """Only a successful timeline check can put an issue first in the unassigned view."""
+    return bounty.get("pr_references") is not None and not has_linked_work(bounty)
+
+
 def has_bounty_label(labels):
     """Require an upstream label to publish a reward. A proposal title is insufficient."""
     return any(
-        re.match(r"^(?:bounty(?:$|\s*[-:]?\s*[$\d])|b-\s*\d|\d.*\bbounty$)", label["name"].strip(), re.I)
+        re.match(r"^(?:bounty(?:$|\s*(?:[-:]\s*)?[$€£\d])|b-\s*[$€£\d]|[$€£]?\d.*\bbounty$)", label["name"].strip(), re.I)
         for label in labels
     )
 
@@ -43,4 +48,4 @@ def target_status(issue):
         return "in progress"
     if issue.get("assignees"):
         return "assigned"
-    return "open"
+    return "locked" if issue.get("locked") else "open"

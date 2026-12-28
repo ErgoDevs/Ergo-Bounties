@@ -15,6 +15,10 @@ import requests
 # Configure logging
 logger = logging.getLogger(__name__)
 
+class RateLimitError(requests.RequestException):
+    """The scan cannot finish while respecting the server's retry window."""
+
+
 class BaseClient:
     """
     Base class for API clients.
@@ -75,15 +79,24 @@ class BaseClient:
                     timeout=self.timeout
                 )
 
-                # Check for rate limiting
-                if response.status_code in (403, 429) and 'X-RateLimit-Remaining' in response.headers:
-                    remaining = int(response.headers['X-RateLimit-Remaining'])
-                    if remaining == 0:
-                        reset_time = int(response.headers['X-RateLimit-Reset'])
-                        sleep_time = max(1, reset_time - time.time())
-                        logger.warning(f"Rate limit exceeded. Sleeping for {sleep_time} seconds")
-                        time.sleep(sleep_time)
-                        continue
+                # Avoid sleeping past the scheduled job or publishing a partial result.
+                if response.status_code in (403, 429) and (
+                    response.status_code == 429 or response.headers.get("X-RateLimit-Remaining") == "0"
+                    or "Retry-After" in response.headers
+                ):
+                    wait = self.retry_delay
+                    try:
+                        if "Retry-After" in response.headers:
+                            wait = int(response.headers["Retry-After"])
+                        elif "X-RateLimit-Reset" in response.headers:
+                            wait = int(response.headers["X-RateLimit-Reset"]) - time.time()
+                    except (ValueError, TypeError, OverflowError):
+                        pass
+                    if wait > 60 or attempt + 1 == self.max_retries:
+                        raise RateLimitError("GitHub rate limit reached. Retry on the next scan.")
+                    logger.warning("Rate limited. Retrying in %.1f seconds", max(1, wait))
+                    time.sleep(max(1, wait))
+                    continue
 
                 response.raise_for_status()
                 try:
@@ -94,6 +107,8 @@ class BaseClient:
                         f"Expected JSON response from URL: {url}"
                     ) from exc
 
+            except RateLimitError:
+                raise
             except requests.exceptions.RequestException as e:
                 logger.warning(f"Request failed (attempt {attempt+1}/{self.max_retries}): {e}")
                 if attempt < self.max_retries - 1:
@@ -102,4 +117,4 @@ class BaseClient:
                     logger.error(f"Max retries exceeded for URL: {url}")
                     raise requests.exceptions.RequestException(f"Max retries exceeded for URL: {url}")
 
-        return None, None
+        raise requests.RequestException("No requests attempted")

@@ -1,9 +1,9 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2026-12-28 15:35:09 -->
+<!-- Generated on: 2026-12-28 16:27:03 -->
 
 # Directory status
 
-Last published scan **2026-12-28 15:35 UTC** across 175 repositories.
+Last published scan **2026-12-28 16:27 UTC** across 175 repositories.
 
 If this is over a day old, check the [latest workflow runs](https://github.com/ErgoDevs/Ergo-Bounties/actions/workflows/update-bounties.yml). Always confirm availability on the target issue.
 
@@ -21,6 +21,12 @@ Counts overlap. An issue can have multiple partial fixes. A missing reference do
 
 ## Conversion estimates
 
-Live rates were unavailable for **BENE, GORT, RSN, SigUSD**. Totals and rankings use fallback estimates for these currencies.
+[ERG estimates](currency_prices.md) cover **84 of 87** issues. Only rewards with one clear amount and a usable rate are included.
 
-[Rates and sources](currency_prices.md)
+### Excluded from estimates
+
+Confirm terms with the project. Multiple labels may describe different rewards.
+
+- [StabilityNexus/BenefactionPlatform-Ergo#78](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/78) · 200 BENE / 800 BENE
+- [ergoplatform/sigma-rust#759](https://github.com/ergoplatform/sigma-rust/issues/759) · 50 SigUSD / 500 SigUSD
+- [BetterMoneyLabs/chaincash-rs#46](https://github.com/BetterMoneyLabs/chaincash-rs/issues/46) · 500 GORT / 50 SigUSD

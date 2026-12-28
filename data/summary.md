@@ -1,5 +1,5 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2026-12-28 15:35:09 -->
+<!-- Generated on: 2026-12-28 16:27:03 -->
 
 # Summary of Bounties
 
@@ -9,42 +9,39 @@
 
 ## Projects
 
-| Project | Count | Value |
+| Project | Count | Estimated value |
 |----------|-------|-------|
-| [ergoplatform](/data/by_org/ergoplatform.md) | 71 | 35,227.04 ERG |
-| [StabilityNexus](/data/by_org/stabilitynexus.md) | 3 | 1,220.42 ERG |
-| [input-output-hk](/data/by_org/input-output-hk.md) | 1 | 610.21 ERG |
-| [BetterMoneyLabs](/data/by_org/bettermoneylabs.md) | 8 | 190.15 ERG |
-| [rosen-bridge](/data/by_org/rosen-bridge.md) | 4 | 75.42 ERG |
-| **Total** | **87** | **37,323.24 ERG** |
+| [ergoplatform](by_org/ergoplatform.md) | 71 | 158,070.51 ERG |
+| [StabilityNexus](by_org/stabilitynexus.md) | 3 | 5,214.25 ERG |
+| [input-output-hk](by_org/input-output-hk.md) | 1 | 3,269.96 ERG |
+| [BetterMoneyLabs](by_org/bettermoneylabs.md) | 8 | 3,058.02 ERG |
+| [rosen-bridge](by_org/rosen-bridge.md) | 4 | 34.98 ERG |
+| **Total** | **87** | **169,647.72 ERG** |
 
 ## Currencies
 
-Totals include assigned issues and possible partial fixes. ERG equivalents are estimates and can use fallback rates.
+ERG estimates cover **84 of 87** issues, including assigned work and possible partial fixes. [Rates and sources](currency_prices.md) · [Check exclusions](status.md#conversion-estimates)
 
-[View rates and sources →](/data/currency_prices.md)
-
-| Currency | Count | Total Value (ERG) |
-|----------|-------|------------------|
-| [SigUSD ($1)](/data/by_currency/sigusd.md) | 46 | 28923.99 |
-| [ERG](/data/by_currency/erg.md) | 24 | 6900.00 |
-| [BENE ($1)](/data/by_currency/bene.md) | 3 | 1220.42 |
-| [GORT (Governance Token)](/data/by_currency/gort.md) | 5 | 137.09 |
-| [RSN (Governance Token)](/data/by_currency/rsn.md) | 4 | 75.42 |
-| [Gold (per gram)](/data/by_currency/gold.md) | 4 | 66.32 |
-
-[View all currencies →](/data/by_currency/)
+| Currency | Count | Native amount | Estimated ERG |
+|---|---:|---:|---:|
+| [SigUSD](by_currency/sigusd.md) | 46 | 23,500 | 153,687.95 |
+| [ERG](by_currency/erg.md) | 24 | 6,900 | 6,900.00 |
+| [BENE ($1 estimate)](by_currency/bene.md) | 2 | 800 | 5,214.25 |
+| [Gold (per gram)](by_currency/gold.md) | 4 | 5 | 3,762.59 |
+| [GORT](by_currency/gort.md) | 4 | 1,250 | 47.95 |
+| [RSN](by_currency/rsn.md) | 4 | 1,400 | 34.98 |
+| [Confirm reward](by_currency/not_specified.md) | 3 | — | Excluded |
 
 ## Languages
 
 | Language | Count | Percentage |
 |----------|-------|------------|
-| [Scala](/data/by_language/scala.md) | 68 | 78.2% |
-| [Rust](/data/by_language/rust.md) | 10 | 11.5% |
-| [TypeScript](/data/by_language/typescript.md) | 7 | 8.0% |
-| [Kotlin](/data/by_language/kotlin.md) | 2 | 2.3% |
+| [Scala](by_language/scala.md) | 68 | 78.2% |
+| [Rust](by_language/rust.md) | 10 | 11.5% |
+| [TypeScript](by_language/typescript.md) | 7 | 8.0% |
+| [Kotlin](by_language/kotlin.md) | 2 | 2.3% |
 
-[View all languages →](/data/by_language/)
+[View all languages →](by_language/)
 
 
 

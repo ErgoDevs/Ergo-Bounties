@@ -4,6 +4,7 @@
 import logging
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 if not __package__:
@@ -32,7 +33,35 @@ PROJECT_ROOT = SCRIPT_DIR.parent.parent.resolve()
 BOUNTIES_DIR = PROJECT_ROOT / "data"
 README_PATH = PROJECT_ROOT / "README.md"
 
-ISSUE_LINK = re.compile(r"\]\((https://github\.com/[\w.-]+/[\w.-]+/issues/\d+)\)")
+ISSUE_LINK = re.compile(r"(?<!\\)\]\((https://github\.com/[\w.-]+/[\w.-]+/issues/\d+)\)")
+
+
+def issue_rows(markdown: str) -> Counter:
+    """Count each row once, even when both the title and action link to the issue."""
+    return Counter(
+        match.group(1).lower() for line in markdown.splitlines()
+        if line.startswith("| ") and (match := ISSUE_LINK.search(line))
+    )
+
+
+def category_errors(directory: Path, category: str, expected: Counter, summary: str) -> list[str]:
+    """Each grouping must partition all issues and agree with every summary link."""
+    errors = []
+    actual = Counter()
+    counts = {}
+    for page in (directory / category).glob("*.md"):
+        rows = issue_rows(page.read_text(encoding="utf-8"))
+        if not rows:
+            errors.append(f"Empty or stale page {page.name}")
+        actual.update(rows)
+        counts[page.name] = sum(rows.values())
+    if actual != expected:
+        errors.append(f"{sum((expected - actual).values())} missing, "
+                      f"{sum((actual - expected).values())} extra or repeated issues")
+    listed = re.findall(rf"\]\({category}/([^/()]+\.md)\) \| (\d+) \|", summary)
+    if len(listed) != len(counts) or {name: int(n) for name, n in listed} != counts:
+        errors.append("Summary links or counts differ from generated pages")
+    return errors
 
 
 def directory_errors(markdown: str, *, primary: bool = False) -> list[str]:
@@ -53,7 +82,11 @@ def directory_errors(markdown: str, *, primary: bool = False) -> list[str]:
         if primary and url in seen:
             errors.append(f"Duplicate issue row {url}")
         seen.add(url)
-        if f"[ask to claim]({url}#issuecomment-new)" not in line.lower() and f"[discuss]({url})" not in line.lower():
+        action = line.rsplit("|", 2)[-2].strip().lower()
+        expected = (f"[ask to claim]({url}#issuecomment-new)", f"[discuss]({url})")
+        if "<br>locked" in action:
+            expected = (f"[view issue]({url})",)
+        if not action.startswith(expected):
             errors.append(f"Missing target issue action for {url}")
     if primary and len(seen) != count_bounty_table_rows(markdown):
         errors.append("Every bounty row must have a distinct target issue")
@@ -164,41 +197,21 @@ def validate_output_files(bounties_dir: Path) -> bool:
                 print_status(f"Checking status count for {name}", False, f"Expected {count}.")
                 overall_success = False
 
-    no_listings = all_bounties.exists() and count_bounty_table_rows(all_bounties.read_text(encoding="utf-8")) == 0
-    for subdir_name in ["by_language", "by_currency", "by_org"]:
-        subdir_path = bounties_dir / subdir_name
-        if no_listings:
-            if any(subdir_path.glob("*.md")):
-                print_status(f"Checking {subdir_name}/ directory", False, "Stale category entries remain.")
+    summary_file = bounties_dir / "summary.md"
+    if all_bounties.is_file() and summary_file.is_file():
+        primary_text = all_bounties.read_text(encoding="utf-8")
+        expected = issue_rows(primary_text)
+        summary_text = summary_file.read_text(encoding="utf-8")
+        for category in ("by_language", "by_currency", "by_org"):
+            errors = category_errors(bounties_dir, category, expected, summary_text)
+            print_status(f"Checking {category}/ coverage", not errors, ", ".join(errors[:3]))
+            if errors:
                 overall_success = False
-            continue
-        if not subdir_path.is_dir():
-            print_status(f"Checking {subdir_name}/ directory", False, "Directory not found.")
-            overall_success = False
-            continue
-
-        md_files = list(subdir_path.glob("*.md"))
-        non_empty_md_files = [path for path in md_files if path.stat().st_size > 0]
-        if non_empty_md_files:
-            print_status(
-                f"Checking {subdir_name}/ directory",
-                True,
-                f"Found {len(non_empty_md_files)} non-empty file(s).",
-            )
-        elif md_files:
-            print_status(
-                f"Checking {subdir_name}/ directory",
-                False,
-                "Directory exists, but all .md files are empty.",
-            )
-            overall_success = False
-        else:
-            print_status(
-                f"Checking {subdir_name}/ directory",
-                False,
-                "Directory exists, but contains no .md files.",
-            )
-            overall_success = False
+        for name in ("new-bounties.md", "recently-active.md"):
+            page = bounties_dir / name
+            if page.is_file() and issue_rows(page.read_text(encoding="utf-8")) != expected:
+                print_status(f"Checking {name}", False, "Issue rows differ from all.md.")
+                overall_success = False
 
     for page in bounties_dir.rglob("*.md"):
         errors = directory_errors(page.read_text(encoding="utf-8"), primary=page == all_bounties)
@@ -206,14 +219,16 @@ def validate_output_files(bounties_dir: Path) -> bool:
             print_status(f"Checking target issues in {page.name}", False, ", ".join(errors[:3]))
             overall_success = False
 
-    summary_file = bounties_dir / "summary.md"
     high_value_file = bounties_dir / "high-value-bounties.md"
-    if summary_file.exists() and README_PATH.exists():
+    if not README_PATH.is_file():
+        print_status("Checking README", False, "Missing README.md.")
+        overall_success = False
+    elif summary_file.is_file():
         summary_text = summary_file.read_text(encoding="utf-8")
         readme_text = README_PATH.read_text(encoding="utf-8")
         total_match = re.search(r"\| \*\*Total\*\* \| \*\*(\d+)\*\* \| \*\*([\d,]+\.\d{2}) ERG\*\* \|", summary_text)
         open_badge = re.search(r"Open%20Bounties-(\d+)(?:\+|%2B)?-4CAF50", readme_text)
-        value_badge = re.search(r"Total%20Value-([\d,]+\.\d{2})%20ERG-2196F3", readme_text)
+        value_badge = re.search(r"Estimated%20Value-([\d,]+\.\d{2})%20ERG-2196F3", readme_text)
         if not total_match or not open_badge or not value_badge:
             print_status("Checking README summary badges", False, "Could not parse summary or README badges.")
             overall_success = False
@@ -232,6 +247,17 @@ def validate_output_files(bounties_dir: Path) -> bool:
         if total_match and all_bounties.exists():
             all_count = count_bounty_table_rows(all_bounties.read_text(encoding="utf-8"))
             summary_count = int(total_match.group(1))
+            if report.is_file():
+                priced = 0
+                for line in primary_text.splitlines():
+                    if line.startswith("| ") and (issue := ISSUE_LINK.search(line)):
+                        # A title can contain escaped pipes. Read the cell after the issue URL.
+                        value = line[issue.end():].partition("|")[2].partition("|")[0]
+                        priced += int("Σ" in value)
+                coverage = f"cover **{priced} of {all_count}** issues"
+                if not all(coverage in page for page in (readme_text, status_text, summary_text)):
+                    print_status("Checking estimate coverage", False, f"Expected {priced} of {all_count}.")
+                    overall_success = False
             if all_count != summary_count:
                 print_status(
                     "Checking all-bounty row count",
@@ -250,7 +276,8 @@ def validate_output_files(bounties_dir: Path) -> bool:
         if not high_value_count or not high_value_badge:
             print_status("Checking README high-value badge", False, "Could not parse high-value count or README badge.")
             overall_success = False
-        elif high_value_count.group(1) != high_value_badge.group(1):
+        elif (high_value_count.group(1) != high_value_badge.group(1)
+              or int(high_value_count.group(1)) != sum(issue_rows(high_value_text).values())):
             print_status(
                 "Checking README high-value badge",
                 False,

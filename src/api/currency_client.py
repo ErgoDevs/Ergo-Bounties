@@ -1,250 +1,171 @@
-#!/usr/bin/env python3
-"""
-Currency API Client Module
+"""Price ERG rewards from identifiable, dated public Ergo boxes.
 
-This module handles fetching and processing of currency exchange rates from various sources:
-- Spectrum API for crypto tokens (SigUSD, GORT, RSN)
-- Ergo Explorer API for accessing the Gold/ERG oracle pool data
-
-It provides a consistent interface for getting up-to-date conversion rates that 
-are used throughout the application for calculating bounty values.
+For compatibility with existing callers, rates are units per ERG, except
+gGOLD which is ERG per gram. erg_per_unit is the only conversion boundary.
 """
 
 import logging
 import math
-from typing import Dict, List, Any, Optional
+import re
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+
+from requests import RequestException
 
 from src.api.base_client import BaseClient
 
-# Configure logging
 logger = logging.getLogger(__name__)
+
+EXPLORERS = ("https://api.ergoplatform.com/api/v1", "https://api.ergoscan.me/api/v1")
+NANO_ERG = 10**9
+
+
+@dataclass(frozen=True)
+class Source:
+    nft: str
+    name: str
+    token: str = ""
+    decimals: int = 0
+
+
+# Only use the specified ERG/token pools. Symbols alone are not unique.
+SOURCES = {
+    "SigUSD": Source(
+        "9916d75132593c8b07fe18bd8d583bda1652eed7565cf41a4738ddd90fc992ec",
+        "ERG/SigUSD pool",
+        "03faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04", 2,
+    ),
+    "GORT": Source(
+        "d1c9e20657b4e37de3cd279a994266db34b18e6e786371832ad014fd46583198",
+        "ERG/GORT pool",
+        "7ba2a85fdb302a181578b1f64cb4a533d89b3f8de4159efece75da41041537f9",
+    ),
+    "RSN": Source(
+        "cadac6db847a715e3577d8f2fbb2edfb2280f20924abf51bf83704a9ddc511b2",
+        "ERG/RSN pool",
+        "8b08cdd5449a9592a9e79711d7d79249d7a03c535d17efaee83e216e80a44c4b", 3,
+    ),
+    "BENE": Source(
+        "011d3364de07e5a26f0c4eef0852cddb387039a921b7154ef3cab22c6eda887f",
+        "ERG/USD oracle ($1 estimate)",
+    ),
+    "gGOLD": Source(
+        "3c45f29a5165b030fdb5eaf5d81f8108f9d8f507b31487dd51f4ae08fe07cf4a",
+        "Gold oracle",
+    ),
+}
+
+
+@dataclass(frozen=True)
+class Quote:
+    rate: float
+    updated: datetime
+    url: str
+
+
+def rate_key(currency: str) -> str:
+    return "gGOLD" if currency == "g GOLD" else currency
+
+
+def erg_per_unit(currency: str, rates: dict[str, float]) -> float | None:
+    if currency == "ERG":
+        return 1.0
+    key = rate_key(currency)
+    rate = rates.get(key)
+    if type(rate) not in (int, float) or rate <= 0 or not math.isfinite(rate):
+        return None
+    return rate if key == "gGOLD" else 1 / rate
+
+
+def erg_value(amount: str, currency: str, rates: dict[str, float]) -> float:
+    """Only positive, convertible rewards contribute to estimates and rankings."""
+    rate = erg_per_unit(currency, rates)
+    if rate is None:
+        return 0.0
+    try:
+        value = float(amount) * rate
+    except (ValueError, TypeError, OverflowError):
+        return 0.0
+    return value if math.isfinite(value) and value > 0 else 0.0
+
+
+def _positive(value) -> int:
+    if type(value) is not int or not 0 < value < 2**63:
+        raise ValueError("Invalid reserve or register amount")
+    return value
+
+
+def _box_rate(currency: str, box: dict) -> float:
+    source = SOURCES[currency]
+    assets = box["assets"]
+    if (box["mainChain"] is not True or box.get("spentTransactionId") or
+            assets[0]["tokenId"] != source.nft or _positive(assets[0]["amount"]) != 1):
+        raise ValueError("Unexpected or spent pool box")
+    if source.token:
+        if (len(assets) != 3 or assets[2]["tokenId"] != source.token
+                or assets[2]["decimals"] != source.decimals):
+            raise ValueError("Wrong asset or decimals in ERG pool")
+        tokens = _positive(assets[2]["amount"]) / 10**source.decimals
+        return tokens / (_positive(box["value"]) / NANO_ERG)
+
+    register = box["additionalRegisters"]["R4"]
+    if register["sigmaType"] != "SLong" or not re.fullmatch("[0-9]{1,19}", register["renderedValue"]):
+        raise ValueError("Invalid oracle datapoint")
+    raw = _positive(int(register["renderedValue"]))
+    if currency == "gGOLD":
+        # oracle-core's nanoerg_kgau is nanoERG per kilogram, not grams per ERG.
+        return raw / NANO_ERG / 1000
+    return NANO_ERG / raw  # USD per ERG, using the directory's one-dollar BENE assumption.
 
 
 class CurrencyClient(BaseClient):
-    """
-    Client for fetching currency conversion rates from various APIs.
-    Provides methods for retrieving and processing currency data.
-    """
-
-    R4_REGISTER_KEY = 'R4'
-    RENDERED_VALUE_KEY = 'renderedValue'
-    VALUE_KEY = 'value'
-
-    # API endpoints
-    SPECTRUM_API_URL = "https://api.spectrum.fi/v1/price-tracking/markets"
-    ERGO_EXPLORER_API = "https://api.ergoplatform.com/api/v1"
-
-    # Token identifiers
-    XAU_ERG_ORACLE_NFT = "3c45f29a5165b030fdb5eaf5d81f8108f9d8f507b31487dd51f4ae08fe07cf4a"
-
-    def __init__(self, timeout: int = 30):
-        """
-        Initialize the currency client.
-
-        Args:
-            timeout: Request timeout in seconds
-        """
+    def __init__(self, timeout: int = 10):
         super().__init__(timeout=timeout)
-        self.rates = {}
-        self.fallback_currencies = set()
+        self.rates: dict[str, float] = {}
+        self.quotes: dict[str, Quote] = {}
 
-    def get_all_rates(self) -> Dict[str, float]:
-        """
-        Get conversion rates for all supported currencies.
+    def _json(self, url: str) -> dict:
+        response = self.session.get(url, timeout=self.timeout)
+        response.raise_for_status()
+        result = response.json()
+        if not isinstance(result, dict):
+            raise ValueError("Expected an explorer object")
+        return result
 
-        Returns:
-            Dictionary mapping currency codes to their ERG exchange rate
-        """
-        self.rates = {}
-        self._fetch_spectrum_rates()
-        self._fetch_gold_price()
+    def _read_quote(self, api: str, currency: str, now: datetime) -> Quote:
+        source = SOURCES[currency]
+        data = self._json(f"{api}/boxes/unspent/byTokenId/{source.nft}")
+        if data["total"] != 1 or len(data["items"]) != 1:
+            raise ValueError("Expected one current pool box")
+        box = data["items"][0]
+        rate = _box_rate(currency, box)
+        tx_id = box["transactionId"]
+        if not re.fullmatch("[a-f0-9]{64}", tx_id) or not re.fullmatch("[a-f0-9]{64}", box["boxId"]):
+            raise ValueError("Invalid box or transaction ID")
+        url = f"{api}/transactions/{tx_id}"
+        tx = self._json(url)
+        if tx["id"] != tx_id or not any(output["boxId"] == box["boxId"] for output in tx["outputs"]):
+            raise ValueError("Transaction does not contain the quoted box")
+        updated = datetime.fromtimestamp(_positive(tx["timestamp"]) / 1000, timezone.utc)
+        max_age = timedelta(days=7 if source.token else 1)
+        if not -timedelta(minutes=5) <= now - updated <= max_age:
+            raise ValueError("Stale or future-dated quote")
+        return Quote(rate, updated, url)
 
-        # Preserve existing estimates, but identify each rate that was not fetched.
-        defaults = {"SigUSD": 0.819389, "GORT": 12.76516, "RSN": 18.563417, "gGOLD": 84.032555}
-        self.fallback_currencies = {
-            symbol for symbol in defaults
-            if not math.isfinite(self.rates.get(symbol, 0)) or self.rates.get(symbol, 0) <= 0
-        }
-        for currency in self.fallback_currencies:
-            self.rates[currency] = defaults[currency]
-        self.rates["BENE"] = self.rates["SigUSD"]
-        if "SigUSD" in self.fallback_currencies:
-            self.fallback_currencies.add("BENE")
-
-        logger.info(f"Conversion rates: {self.rates}")
+    def get_all_rates(self) -> dict[str, float]:
+        """Use a second explorer on failure. Never price an outage with a fixed constant."""
+        self.quotes = {}
+        now = datetime.now(timezone.utc)
+        for currency in SOURCES:
+            for api in EXPLORERS:
+                try:
+                    self.quotes[currency] = self._read_quote(api, currency, now)
+                    break
+                except (RequestException, KeyError, ValueError, TypeError, IndexError, OverflowError, OSError) as exc:
+                    logger.warning("No usable %s rate from %s (%s)", currency, api, exc)
+        self.rates = {currency: quote.rate for currency, quote in self.quotes.items()}
         return self.rates
 
-    def _fetch_spectrum_rates(self) -> None:
-        """
-        Fetch crypto token rates from Spectrum API.
-        Updates the internal rates dictionary with SigUSD, GORT, and RSN rates.
-        """
-        try:
-            logger.info("Fetching market data from Spectrum API")
-            response = self.session.get(self.SPECTRUM_API_URL, timeout=self.timeout)
-
-            if response.status_code != 200:
-                logger.error(f"Error fetching Spectrum API data: {response.status_code}")
-                return
-
-            markets = response.json()
-            logger.debug(f"Spectrum API returned {len(markets)} markets")
-
-            # Target tokens to fetch from Spectrum
-            target_tokens = ["SigUSD", "GORT", "RSN"]
-
-            for token in target_tokens:
-                token_markets = [
-                    m for m in markets
-                    if m.get("quoteSymbol") == token and m.get("baseSymbol") == "ERG"
-                ]
-
-                if token_markets:
-                    # Special sorting for SigUSD by volume
-                    if token == "SigUSD" and "baseVolume" in token_markets[0]:
-                        token_markets.sort(
-                            key=lambda m: float(m.get("baseVolume", {}).get("value", 0)),
-                            reverse=True,
-                        )
-                    
-                    # Use the price from the first market (highest volume for SigUSD)
-                    try:
-                        self.rates[token] = float(token_markets[0].get("lastPrice"))
-                        logger.info(f"Found {token} rate: {self.rates[token]}")
-                    except (ValueError, TypeError, IndexError) as price_error:
-                         logger.error(f"Error processing price for {token} from market data {token_markets[0]}: {price_error}")
-                else:
-                    logger.warning(f"No {token} markets found in API data")
-
-        except Exception as e:
-            logger.error(f"Error fetching or processing Spectrum rates: {e}")
-
-    def _fetch_gold_price(self) -> None:
-        """
-        Fetch gold price from the XAU/ERG oracle pool.
-        Updates the internal rates dictionary with gold price.
-        """
-        try:
-            logger.info("Getting gold price from XAU/ERG oracle pool")
-
-            oracle_url = (
-                f"{self.ERGO_EXPLORER_API}/boxes/unspent/byTokenId/{self.XAU_ERG_ORACLE_NFT}"
-            )
-            response = self.session.get(oracle_url, timeout=60)  # Higher timeout for Explorer API
-
-            if response.status_code != 200:
-                logger.error(f"Oracle API returned status code {response.status_code}")
-                return
-
-            oracle_data = response.json()
-            if not oracle_data.get("items") or len(oracle_data["items"]) == 0:
-                logger.error("No oracle pool boxes found")
-                return
-
-            # Get the most recent box (usually the first one)
-            latest_box = oracle_data["items"][0]
-
-            # Extract the R4 register value
-            if (
-                "additionalRegisters" not in latest_box
-                or self.R4_REGISTER_KEY not in latest_box["additionalRegisters"]
-            ):
-                logger.error("R4 register not found in oracle pool box")
-                return
-
-            r4_register = latest_box["additionalRegisters"][self.R4_REGISTER_KEY]
-            r4_value = None
-
-            if self.RENDERED_VALUE_KEY in r4_register:
-                r4_value = r4_register[self.RENDERED_VALUE_KEY]
-            elif self.VALUE_KEY in r4_register:
-                r4_value = r4_register[self.VALUE_KEY]
-
-            if not r4_value:
-                logger.error("Could not extract R4 value from register")
-                return
-
-            # Convert R4 value to float
-            r4_value = float(r4_value)
-
-            # Calculate the gold price using the formula: 10^18 / (R4_value * 100)
-            gold_price_per_gram_erg = (10**18) / (r4_value * 100)
-
-            logger.info(f"Gold price from oracle: {gold_price_per_gram_erg:.6f} ERG per gram")
-            self.rates["gGOLD"] = gold_price_per_gram_erg
-
-        except Exception as e:
-            logger.error(f"Error fetching gold price: {e}")
-
-    def calculate_erg_value(
-        self,
-        amount: str,
-        currency: str,
-        rates: Optional[Dict[str, float]] = None,
-    ) -> float:
-        """
-        Calculate ERG value from amount and currency.
-
-        Args:
-            amount: Amount as a string
-            currency: Currency code
-            rates: Optional dictionary of conversion rates (uses internal rates if not provided)
-
-        Returns:
-            ERG value as a float, or 0 if conversion not possible
-        """
-        if amount == "Not specified" or amount == "Ongoing":
-            return 0.0
-
-        # Use provided rates or fall back to internal rates
-        conversion_rates = rates if rates is not None else self.rates
-
-        try:
-            return self._convert_currency_to_erg(amount, currency, conversion_rates)
-        except Exception as e:
-            logger.error(f"Error converting {amount} {currency} to ERG: {e}")
-            return 0.0
-
-    def _convert_currency_to_erg(self, amount: str, currency: str, rates: Dict[str, float]) -> float:
-        """
-        Helper function to convert an amount in a specific currency to ERG.
-
-        Args:
-            amount: Amount to convert as a string
-            currency: Currency code
-            rates: Dictionary of conversion rates
-
-        Returns:
-            ERG equivalent amount as a float, or 0 if conversion not possible
-        """
-        try:
-            amount_float = float(amount)
-            if currency == "ERG":
-                return amount_float
-
-            # Define conversion logic: rate key and operation (divide or multiply)
-            conversion_map = {
-                "SigUSD": ("SigUSD", "divide"),
-                "GORT": ("GORT", "divide"),
-                "RSN": ("RSN", "divide"),
-                "BENE": ("BENE", "divide"),
-                "g GOLD": ("gGOLD", "multiply"),
-            }
-
-            if currency in conversion_map:
-                rate_key, operation = conversion_map[currency]
-                if rate_key in rates:
-                    rate = rates[rate_key]
-                    if operation == "divide":
-                        return amount_float / rate if rate != 0 else 0.0
-                    elif operation == "multiply":
-                        return amount_float * rate
-                else:
-                    logger.warning(f"Missing conversion rate for {rate_key} used by {currency}")
-                    return 0.0
-            else:
-                logger.warning(f"Unknown currency: {currency}")
-                return 0.0
-        except (ValueError, TypeError) as e:
-            logger.error(f"Error converting {amount} {currency} to ERG: {e}")
-            return 0.0
+    def calculate_erg_value(self, amount: str, currency: str, rates: dict[str, float] | None = None) -> float:
+        """Unquoted rewards stay in the directory and contribute nothing to ERG sums."""
+        return erg_value(amount, currency, self.rates if rates is None else rates)

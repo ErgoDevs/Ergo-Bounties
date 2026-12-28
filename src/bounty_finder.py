@@ -14,9 +14,7 @@ for testing and development purposes.
 
 import sys
 from pathlib import Path
-import os
 import logging
-from typing import Dict, List, Any
 
 # Configure logging
 logging.basicConfig(
@@ -30,7 +28,7 @@ from src.core.config import BountyConfig
 from src.refresh_status import write_report
 from src.api.currency_client import CurrencyClient
 from src.core.processor import BountyProcessor
-from src.utils.common import ensure_directory
+from src.utils.markdown import update_readme_badges
 from src.generators.main import (
     generate_language_files,
     generate_organization_files,
@@ -40,10 +38,8 @@ from src.generators.main import (
     generate_summary_file,
     generate_featured_bounties_file,
     generate_bounty_discovery_files,
-    update_readme_badges,
     generate_proposals_file,
     generate_high_value_bounties_file,
-    # Import moved functions needed for badge update
     find_high_value_bounties,
     group_by_language
 )
@@ -117,11 +113,11 @@ def main():
 
     # Generate currency price table
     generate_price_table(
-        bounty_data, # Pass bounty_data now
+        bounty_data,
         conversion_rates,
         total_bounties,
         bounties_dir,
-        fallback_currencies=currency_client.fallback_currencies,
+        quotes=currency_client.quotes,
     )
 
     # Generate main file
@@ -150,10 +146,6 @@ def main():
         conversion_rates,
         total_bounties,
         total_value,
-        # Pass the necessary arguments based on the updated function signature
-        # languages_dict, # Not needed directly by this generator anymore
-        # currencies_dict, # Not needed directly by this generator anymore
-        # orgs_dict, # Not needed directly by this generator anymore
         bounties_dir
     )
 
@@ -178,17 +170,17 @@ def main():
     )
 
     # Update the README.md badges with the latest bounty counts and values
-    # Need to get high_value_bounties count and languages dict now
     high_value_bounties_list = find_high_value_bounties(bounty_data, conversion_rates, threshold=1000)
     languages_dict = group_by_language(bounty_data)
     if not update_readme_badges(
         total_bounties, total_value, len(high_value_bounties_list), languages_dict,
         unassigned=[b for b in bounty_data if b["status"] == "open"],
+        priced_count=sum(b["value"] > 0 for b in bounty_data),
     ):
         raise RuntimeError("README refresh failed")
     write_report(
         Path(bounties_dir), len(repos_to_query), bounty_data,
-        len(processor.proposals), currency_client.fallback_currencies,
+        len(processor.proposals),
     )
 
     # Print summary

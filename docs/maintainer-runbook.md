@@ -4,9 +4,9 @@ The target project handles each [bounty decision](reviewer-guide.md). Normal ope
 
 ## Unattended operation
 
-[Update Bounties](https://github.com/ErgoDevs/Ergo-Bounties/actions/workflows/update-bounties.yml) runs on `main` at 02:17 and 14:17 UTC. The second run skips the scan when `data/all.md` and `data/status.md` both carry today's matching UTC timestamp. Manual dispatch always scans. No separate token, issue, reviewer or submission PR is required.
+[Update Bounties](https://github.com/ErgoDevs/Ergo-Bounties/actions/workflows/update-bounties.yml) runs on `main` at 02:17 and 14:17 UTC. The second run skips the scan when `data/all.md` and `data/status.md` carry today's matching UTC timestamp and there are no missing PR histories or missing quotes for supported currencies in use. Unclear reward labels require a project decision and do not trigger an extra scan. Manual dispatch always scans. No separate token, issue, reviewer or submission PR is required.
 
-The workflow checks the generated output and runs the test suite before publishing only `data/` and `README.md`. A failed scan leaves the previous publication intact. A competing push cannot be overwritten. Missing PR histories and fallback exchange rates are listed in [directory status](/data/status.md). Verify terms on the target issue.
+The workflow checks the generated output and runs the test suite before publishing only `data/` and `README.md`. A failed scan leaves the previous publication intact. A competing push cannot be overwritten. Each language, currency and organization index must cover every issue exactly once. [Directory status](/data/status.md) lists missing PR histories and exclusions from estimated totals. [Currency prices](/data/currency_prices.md) shows dated transactions and marks missing rates unavailable. Verify terms on the target issue.
 
 If both attempts fail, inspect the [runs](https://github.com/ErgoDevs/Ergo-Bounties/actions/workflows/update-bounties.yml). Check GitHub API availability, quota and repository Actions permissions. After recovery, dispatch a refresh on `main` or let the next scheduled attempt run. If Actions has been disabled, a repository administrator must restore it.
 
@@ -32,6 +32,7 @@ python -m pip install -r requirements.txt
 For live reads, set `GITHUB_TOKEN` in the environment. Keep credentials out of logs. These commands write only local files or standard output.
 
 ```bash
+python -m src.tests.check_apis
 ./scripts/run_live_update.sh
 python scripts/triage_submission_prs.py --dry-run --write-dashboard /tmp/ergo-triage.md --exit-zero
 python scripts/update_ops_issue.py --dry-run

@@ -128,7 +128,7 @@ def test_group_by_currency(mock_bounty_data):
     result = group_by_currency(mock_bounty_data)
     assert "SigUSD" in result
     assert "ERG" in result
-    assert "Not specified" not in result # Should be skipped
+    assert result["Not specified"] == [mock_bounty_data[2]]
     assert len(result["SigUSD"]) == 1
     assert len(result["ERG"]) == 1
 
@@ -157,6 +157,27 @@ def test_find_high_value_bounties(mock_bounty_data, mock_conversion_rates):
     result_low = find_high_value_bounties(mock_bounty_data, mock_conversion_rates, threshold=75.0)
     assert len(result_low) == 1
     assert result_low[0]["title"] == "Test Bounty 1"
+
+def test_unpriced_rewards_cannot_be_featured_and_exact_threshold_is_excluded(mock_bounty_data):
+    rows = [dict(mock_bounty_data[1], amount="1000"), mock_bounty_data[0]]
+    assert find_high_value_bounties(rows, {}) == []
+    assert [row["amount"] for row in find_featured_bounties(rows, {})] == ["1000"]
+    assert calculate_currency_totals(rows, {})["SigUSD"]["native"] == 100
+
+
+def test_fractional_rewards_and_safe_paths(tmp_path, mock_bounty_data):
+    rows = [dict(mock_bounty_data[1], primary_lang="C#", amount="0.125", title="<b>Fix</b>"),
+            dict(mock_bounty_data[0], primary_lang="C++", amount="0.0001"),
+            dict(mock_bounty_data[2], primary_lang="Unknown", amount="Not specified")]
+    rates = {"SigUSD": 2.0}
+    generate_language_files(rows, rates, 3, str(tmp_path))
+    table = generate_standard_bounty_table(rows, rates)
+    assert "| Σ0.125 |" in table and "0.0001 SigUSD (<Σ0.01)" in table
+    assert "&lt;b&gt;Fix&lt;/b&gt;" in table
+    for path in ("c-sharp", "c-plus-plus", "unknown"):
+        assert f"(by_language/{path}.md)" in table
+        assert (tmp_path / "by_language" / f"{path}.md").is_file()
+
 
 def test_find_beginner_friendly_bounties(mock_bounty_data):
     """Test the find_beginner_friendly_bounties function."""
@@ -288,5 +309,5 @@ def test_update_readme_badges_updates_encoded_plus_counts(tmp_path, monkeypatch)
 
     content = readme.read_text(encoding="utf-8")
     assert "Open%20Bounties-108%2B-4CAF50" in content
-    assert "Total%20Value-111,126.69%20ERG-2196F3" in content
+    assert "Estimated%20Value-111,126.69%20ERG-2196F3" in content
     assert "High%20Value-38%2B%20Over%201000%20ERG-FFC107" in content

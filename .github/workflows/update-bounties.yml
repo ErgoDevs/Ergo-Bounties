@@ -20,7 +20,7 @@ jobs:
         with:
           ref: main
 
-      - name: Retry only if today's publication is missing
+      - name: Check for a missing or incomplete scan
         id: refresh
         run: |
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then

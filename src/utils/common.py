@@ -12,7 +12,9 @@ These utility functions are designed to be reusable components that help with
 common tasks across the application.
 """
 
+import html
 import json
+import re
 import logging
 from datetime import datetime, timezone
 from pathlib import Path
@@ -72,7 +74,7 @@ def escape_markdown_link_text(value: Any) -> str:
     """Escape dynamic text used inside markdown link brackets."""
     text = "" if value is None else str(value)
     return (
-        text.replace("\r", " ")
+        html.escape(text, quote=False).replace("\r", " ")
         .replace("\n", " ")
         .replace("\\", "\\\\")
         .replace("|", "\\|")
@@ -160,7 +162,7 @@ def get_currency_filename(currency: str) -> str:
         return "gold"
     else:
         # Default to lowercase if no specific rule
-        return currency.lower()
+        return currency.lower().replace(" ", "-")
 
 # New function, logic moved from config.py
 def get_currency_display_name(currency: str) -> str:
@@ -205,6 +207,12 @@ def format_organization_link(org: str, directory: str = "by_org", prefix: str = 
     """
     return f"[{org}]({prefix}{directory}/{org.lower()}.md)"
 
+def get_language_filename(language: str) -> str:
+    """Use the same portable, fragment-free slug for pages and their links."""
+    name = language.lower().replace("#", "-sharp").replace("+", "-plus")
+    return re.sub(r"[^a-z0-9]+", "-", name).strip("-") or "unknown"
+
+
 def format_language_link(language: str, directory: str = "by_language", prefix: str = "") -> str:
     """
     Format a language name as a link to its dedicated page.
@@ -216,7 +224,7 @@ def format_language_link(language: str, directory: str = "by_language", prefix: 
     Returns:
         Markdown link to the language page
     """
-    return f"[{language}]({prefix}{directory}/{language.lower()}.md)"
+    return f"[{language}]({prefix}{directory}/{get_language_filename(language)}.md)"
 
 def wrap_with_guardrails(content: str, header: str = "") -> str:
     """

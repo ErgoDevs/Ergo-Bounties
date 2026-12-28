@@ -18,7 +18,7 @@ from typing import Dict, List, Any, Tuple
 
 from ..api.github_client import GitHubClient
 from ..api.currency_client import CurrencyClient
-from .extractors import extract_bounty_info
+from .extractors import UNSPECIFIED, reward_options
 from ..target_issue import is_proposal, target_status
 
 logger = logging.getLogger(__name__)
@@ -85,11 +85,16 @@ class BountyProcessor:
         Returns:
             Updated list of repositories
         """
-        updated_repos = repos_to_query.copy()
-        processed_repos = {f"{repo['owner']}/{repo['repo']}".lower() for repo in repos_to_query}
+        repos = {}
+        for repo in repos_to_query:
+            repos.setdefault(f"{repo['owner']}/{repo['repo']}".lower(), repo)
+        processed_orgs = set()
 
         for org_entry in orgs_to_query:
             org = org_entry['org']
+            if org.lower() in processed_orgs:
+                continue
+            processed_orgs.add(org.lower())
             logger.info(f"Fetching repositories for organization: {org}")
 
             org_repos = self.github_client.get_organization_repos(org)
@@ -106,17 +111,17 @@ class BountyProcessor:
                 # Add to repos_to_query if not already there
                 repo_id = f"{org}/{repo['name']}"
                 repo_key = repo_id.lower()
-                if repo_key not in processed_repos:
+                if repo_key not in repos:
                     logger.info(f"Adding repository from organization: {repo_id}")
-                    repo_entry = {"owner": org, "repo": repo['name']}
-                    updated_repos.append(repo_entry)
-                    processed_repos.add(repo_key)
+                    repos[repo_key] = {"owner": org, "repo": repo['name']}
 
-        return updated_repos
+        return list(repos.values())
 
     def _process_issue(self, issue: Dict[str, Any], owner: str, repo: str,
                        languages: List[str], status: str) -> None:
-        amount, currency = extract_bounty_info(issue)
+        options = reward_options(issue)
+        amount, currency = options[0] if len(options) == 1 else (UNSPECIFIED, UNSPECIFIED)
+        value = self.currency_client.calculate_erg_value(amount, currency)
         references = self.github_client.get_issue_pr_references(owner, repo, issue["number"])
         self.bounty_data.append({
             "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
@@ -125,6 +130,8 @@ class BountyProcessor:
             "title": issue["title"],
             "url": issue["html_url"],
             "amount": amount,
+            "reward_options": options,
+            "value": value,
             "currency": currency,
             "primary_lang": languages[0] if languages else "Unknown",
             "secondary_lang": languages[1] if len(languages) > 1 else "None",
@@ -132,6 +139,7 @@ class BountyProcessor:
             "issue_number": issue["number"],
             "creator": issue["user"]["login"],
             "status": status,
+            "locked": issue.get("locked", False),
             "created_at": issue.get("created_at", ""),
             "updated_at": issue.get("updated_at", ""),
             "comments": issue.get("comments", 0),
@@ -141,7 +149,7 @@ class BountyProcessor:
         project_key = _case_insensitive_key(self.project_totals, owner)
         totals = self.project_totals.setdefault(project_key, {"count": 0, "value": 0.0})
         totals["count"] += 1
-        totals["value"] += self.currency_client.calculate_erg_value(amount, currency)
+        totals["value"] += value
 
     def get_bounty_data(self) -> List[Dict[str, Any]]:
         """

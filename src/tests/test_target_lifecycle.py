@@ -22,8 +22,7 @@ def test_proposal_to_payment_and_withdrawal(tmp_path, monkeypatch):
     config.mkdir(parents=True)
     (config / "tracked_repos.json").write_text('[{"owner":"org","repo":"project"}]')
     (config / "tracked_orgs.json").write_text("[]")
-    monkeypatch.setattr(CurrencyClient, "_fetch_spectrum_rates", lambda self: None)
-    monkeypatch.setattr(CurrencyClient, "_fetch_gold_price", lambda self: None)
+    monkeypatch.setattr(CurrencyClient, "_json", lambda *args: {})
     monkeypatch.setattr(GitHubClient, "get_repository_languages", lambda *args: ["Python"])
 
     issue = {
@@ -44,13 +43,44 @@ def test_proposal_to_payment_and_withdrawal(tmp_path, monkeypatch):
     url = issue["html_url"]
     assert url not in refresh()
     assert url in Path("data/proposals.md").read_text()
-    assert "Fallback rates used" in Path("data/currency_prices.md").read_text()
+    assert "Unavailable" in Path("data/currency_prices.md").read_text()
     assert "by_currency/sigusd.md" not in Path("data/currency_prices.md").read_text()
 
+    issue["labels"] = [{"name": "B-200 ERG"}, {"name": "Bounty 50 SigUSD"}]
+    multiple = refresh()
+    assert "Confirm reward · 200 ERG / 50 SigUSD" in multiple
+    assert f"[Discuss]({url})" in multiple
+    assert "cover **0 of 1**" in readme.read_text()
+    assert url in Path("data/by_currency/not_specified.md").read_text()
+    assert url not in Path("data/featured_bounties.md").read_text()
+    issue["labels"] = [{"name": "Bounty 50 SigUSD"}]
+    assert "50 SigUSD (no ERG quote)" in refresh()
+    assert not Path("data/by_currency/not_specified.md").exists()
+    assert " | 1 | 50 | Excluded |" in Path("data/summary.md").read_text()
     issue["labels"] = [{"name": "B-200 ERG"}]
     assert f"[Ask to claim]({url}#issuecomment-new)" in refresh()
     assert url not in Path("data/proposals.md").read_text()
     assert "Open%20Bounties-1%2B" in readme.read_text()
+
+    issue["locked"] = True
+    locked = refresh()
+    assert f"[View issue]({url})<br>Locked" in locked
+    assert url not in Path("data/unassigned.md").read_text()
+    issue["locked"] = False
+    assert f"[Ask to claim]({url}#issuecomment-new)" in refresh()
+    assert "cover **1 of 1**" in readme.read_text()
+    category = Path("data/by_currency/erg.md")
+    original = category.read_text()
+    row = next(line for line in original.splitlines() if line.startswith("| "))
+    for altered in (original.replace(row, ""), original + row + "\n"):
+        category.write_text(altered)
+        assert not run_bounty_check.validate_output_files(Path("data"))
+    category.write_text(original)
+    summary = Path("data/summary.md")
+    good = summary.read_text()
+    summary.write_text(good.replace("by_currency/erg.md) | 1 |", "by_currency/erg.md) | 2 |"))
+    assert not run_bounty_check.validate_output_files(Path("data"))
+    summary.write_text(good)
 
     status_file = Path("data/status.md")
     valid = status_file.read_text()

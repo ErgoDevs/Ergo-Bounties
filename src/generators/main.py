@@ -19,17 +19,16 @@ import logging
 from datetime import datetime, timezone
 from typing import Dict, List, Any
 from pathlib import Path
-import os
-import json # Added json import for CONSTANTS loading
+from decimal import Decimal
 
 # Import from sibling modules and parent packages
 from ..utils.common import (
     ensure_directory,
     get_current_timestamp,
     get_currency_filename,
+    get_language_filename,
     get_currency_display_name,
     escape_markdown_link_text,
-    # CONSTANTS # Load constants locally in this module instead
 )
 from ..utils.markdown import (
     generate_navigation_section,
@@ -38,32 +37,17 @@ from ..utils.markdown import (
     upstream_status,
     target_issue_url,
     wrap_with_guardrails,
-    update_readme_badges,
+    update_readme_badges,  # Re-exported by src.generators.
     add_footer_buttons,
-    # format_currency_filename, # Removed, use get_currency_filename
     format_currency_link,
     format_organization_link,
     format_language_link
 )
-from ..api.currency_client import CurrencyClient
-from ..target_issue import has_linked_work
+from ..api.currency_client import SOURCES, Quote, erg_per_unit, erg_value
+from ..target_issue import has_linked_work, no_referenced_work
 
 # Configure logging
 logger = logging.getLogger(__name__)
-
-# --- Load Constants Locally ---
-CONSTANTS_PATH = Path(__file__).parent.parent / 'config' / 'constants.json'
-CONSTANTS = {}
-try:
-    with open(CONSTANTS_PATH, 'r', encoding='utf-8') as f:
-        CONSTANTS = json.load(f)
-    logger.info(f"Loaded constants for generators from {CONSTANTS_PATH}")
-except Exception as e:
-    logger.warning(f"Could not load constants from {CONSTANTS_PATH} for generators: {e}")
-# --- End Load Constants ---
-
-
-# --- Grouping and Filtering Functions (Moved from BountyProcessor) ---
 
 def group_by_language(bounty_data: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
     """
@@ -77,18 +61,10 @@ def group_by_language(bounty_data: List[Dict[str, Any]]) -> Dict[str, List[Dict[
     """
     languages = {}
     for bounty in bounty_data:
-        # Skip bounties with "Not specified" amounts for "Unknown" language
-        if bounty["primary_lang"] == "Unknown" and bounty["amount"] == "Not specified":
-            continue
-
         primary_lang = bounty["primary_lang"]
         if primary_lang not in languages:
             languages[primary_lang] = []
         languages[primary_lang].append(bounty)
-
-    # Remove "Unknown" language if it's empty after filtering
-    if "Unknown" in languages and len(languages["Unknown"]) == 0:
-        del languages["Unknown"]
 
     return languages
 
@@ -127,10 +103,6 @@ def group_by_currency(bounty_data: List[Dict[str, Any]]) -> Dict[str, List[Dict[
     for bounty in bounty_data:
         currency = bounty["currency"]
 
-        # Skip "Not specified" currency
-        if currency == "Not specified":
-            continue
-
         if currency not in currencies_dict:
             currencies_dict[currency] = []
         currencies_dict[currency].append(bounty)
@@ -151,72 +123,17 @@ def calculate_currency_totals(
     Returns:
         Dictionary of currency -> {count, value} totals
     """
-    currency_totals = {}
-    currencies_dict = group_by_currency(bounty_data)
-    currency_client = CurrencyClient()
-    currency_client.rates = conversion_rates
-
-    for currency, currency_bounties in currencies_dict.items():
-        # Count only bounties with specified amounts (excluding "Ongoing" programs)
-        specified_bounties = [
-            b for b in currency_bounties
-            if b["amount"] != "Not specified" and b["amount"] != "Ongoing"
-        ]
-
-        currency_totals[currency] = {
-            "count": len(specified_bounties),
-            "value": 0.0
+    totals = {}
+    for currency, rows in group_by_currency(bounty_data).items():
+        amounts = [b["amount"] for b in rows if b["amount"] not in ("Not specified", "Ongoing")]
+        values = [erg_value(amount, currency, conversion_rates) for amount in amounts]
+        totals[currency] = {
+            "count": len(rows),
+            "native": sum(map(Decimal, amounts)) if amounts else None,
+            "value": sum(values),
+            "priced": sum(value > 0 for value in values),
         }
-
-        # Calculate total value
-        for bounty in specified_bounties:
-            amount = bounty["amount"]
-            currency_totals[currency]["value"] += currency_client.calculate_erg_value(
-                amount, currency
-            )
-
-    return currency_totals
-
-
-def find_featured_bounties(
-    bounty_data: List[Dict[str, Any]],
-    conversion_rates: Dict[str, float],
-    count: int = 2
-) -> List[Dict[str, Any]]:
-    """
-    Find the highest-value bounties to feature.
-
-    Args:
-        bounty_data: List of bounty data dictionaries
-        conversion_rates: Dictionary of currency conversion rates
-        count: Number of featured bounties to return
-
-    Returns:
-        List of high-value bounty objects with ERG value
-    """
-    featured_bounties = []
-    currency_client = CurrencyClient()
-    currency_client.rates = conversion_rates
-
-    for bounty in bounty_data:
-        amount = bounty["amount"]
-        currency = bounty["currency"]
-
-        if amount != "Not specified" and amount != "Ongoing":
-            try:
-                # Calculate ERG equivalent
-                value = currency_client.calculate_erg_value(amount, currency)
-
-                featured_bounties.append({
-                    **bounty,
-                    "value": value
-                })
-            except (ValueError, TypeError):
-                pass
-
-    # Sort by value and get top bounties
-    featured_bounties.sort(key=lambda x: x["value"], reverse=True)
-    return featured_bounties[:count]
+    return totals
 
 
 def find_high_value_bounties(
@@ -224,42 +141,21 @@ def find_high_value_bounties(
     conversion_rates: Dict[str, float],
     threshold: float = 1000.0
 ) -> List[Dict[str, Any]]:
-    """
-    Find bounties with value above a threshold.
-
-    Args:
-        bounty_data: List of bounty data dictionaries
-        conversion_rates: Dictionary of currency conversion rates
-        threshold: Minimum ERG value for high-value bounties
-
-    Returns:
-        List of high-value bounty objects sorted by value
-    """
-    high_value_bounties = []
-    currency_client = CurrencyClient()
-    currency_client.rates = conversion_rates
-
+    """Rank only priced rewards strictly over the displayed ERG threshold."""
+    results = []
     for bounty in bounty_data:
-        amount = bounty["amount"]
-        currency = bounty["currency"]
+        value = erg_value(bounty["amount"], bounty["currency"], conversion_rates)
+        if value > max(threshold, 0):
+            results.append({**bounty, "value": value})
+    return sorted(results, key=lambda row: row["value"], reverse=True)
 
-        if amount != "Not specified" and amount != "Ongoing":
-            try:
-                # Calculate ERG equivalent
-                value = currency_client.calculate_erg_value(amount, currency)
 
-                if value >= threshold:
-                    high_value_bounties.append({
-                        **bounty,
-                        "value": value,
-                        "status": bounty.get("status", "")
-                    })
-            except (ValueError, TypeError):
-                pass
-
-    # Sort by value
-    high_value_bounties.sort(key=lambda x: x["value"], reverse=True)
-    return high_value_bounties
+def find_featured_bounties(
+    bounty_data: List[Dict[str, Any]],
+    conversion_rates: Dict[str, float],
+    count: int = 2
+) -> List[Dict[str, Any]]:
+    return find_high_value_bounties(bounty_data, conversion_rates, threshold=0)[:count]
 
 
 def find_beginner_friendly_bounties(bounty_data: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -333,19 +229,12 @@ def _generate_markdown_page(
     languages = group_by_language(all_bounty_data)
     currencies_dict = group_by_currency(all_bounty_data)
     orgs = group_by_organization(all_bounty_data)
-    # Include "Not specified" if present for accurate count
-    currencies_count = len(currencies_dict) + (1 if any(b["currency"] == "Not specified" for b in all_bounty_data) else 0)
+    currencies_count = len(currencies_dict)
     orgs_count = len(orgs)
     languages_count = len(languages)
 
-    # Calculate total value for this specific page
-    currency_client = CurrencyClient()
-    currency_client.rates = conversion_rates
-    page_value = sum(
-        currency_client.calculate_erg_value(b["amount"], b["currency"])
-        for b in page_bounties
-        if b["amount"] != "Not specified" and b["amount"] != "Ongoing"
-    )
+    values = [erg_value(b["amount"], b["currency"], conversion_rates) for b in page_bounties]
+    priced = sum(value > 0 for value in values)
     page_bounty_count = len(page_bounties)
 
     # Build content
@@ -353,8 +242,9 @@ def _generate_markdown_page(
     content += f"*Report generated: {get_current_timestamp()} UTC*\n\n"
     # Add stats badges for the specific page
     content += f"![Total Bounties: {page_bounty_count}](https://img.shields.io/badge/Total%20Bounties-{page_bounty_count}-blue)"
-    if page_value > 0: # Only show value if it's positive
-        content += f" ![Total Value: {page_value:.2f} ERG](https://img.shields.io/badge/Total%20Value-{page_value:.2f}%20ERG-green)"
+    if priced:
+        content += (f" · [Estimated value]({nav_relative_path}currency_prices.md) "
+                    f"**{sum(values):,.2f} ERG** across {priced} of {page_bounty_count} issues")
     content += "\n\n"
 
     # Add navigation badges (using global counts)
@@ -369,7 +259,7 @@ def _generate_markdown_page(
 
     # Add any extra content provided
     if extra_content:
-        content += extra_content + "\n"
+        content += extra_content + "\n\n"
 
     # Add the main bounty table for the page, passing the flags
     content += f"## {title.lstrip('# ')}\n\n" # Use title for H2 heading
@@ -420,7 +310,7 @@ def generate_language_files(
     logger.info(f"Generating language-specific files for {len(languages)} languages")
 
     for language, language_bounties in languages.items():
-        language_file = language_dir / f'{language.lower()}.md'
+        language_file = language_dir / f'{get_language_filename(language)}.md'
         page_title = f"# {language} Bounties"
 
         _generate_markdown_page(
@@ -480,117 +370,23 @@ def generate_currency_files(
     total_bounties: int,
     bounties_dir: str
 ) -> None:
-    """
-    Generate currency-specific markdown files.
-
-    Args:
-        bounty_data: List of bounty data
-        conversion_rates: Dictionary of conversion rates
-        total_bounties: Total number of bounties
-        bounties_dir: Bounties directory
-    """
-    currencies_dict = group_by_currency(bounty_data)
-    currency_dir = Path(bounties_dir) / 'by_currency'
-    _clear_markdown_dir(currency_dir)
-
-    logger.info(f"Generating currency-specific files for {len(currencies_dict)} currencies")
-
-    # Reverted: Write currency-specific Markdown files manually
-    languages = group_by_language(bounty_data) # Needed for nav
-    orgs = group_by_organization(bounty_data) # Needed for nav
-    currencies_count = len(currencies_dict) + (1 if any(b["currency"] == "Not specified" for b in bounty_data) else 0) # Needed for nav
-
-    currency_client = CurrencyClient() # Needed for value calc
-    currency_client.rates = conversion_rates
-
-    for currency, currency_bounties in currencies_dict.items():
-        currency_file_name = get_currency_filename(currency)
-        currency_file = currency_dir / f'{currency_file_name}.md'
-        display_name = get_currency_display_name(currency)
-        page_title = f"# {display_name} Bounties"
-
-        currency_value = sum(
-            currency_client.calculate_erg_value(b["amount"], currency)
-            for b in currency_bounties
-            if b["amount"] != "Not specified" and b["amount"] != "Ongoing"
+    directory = Path(bounties_dir) / "by_currency"
+    _clear_markdown_dir(directory)
+    for currency, rows in group_by_currency(bounty_data).items():
+        rate = erg_per_unit(currency, conversion_rates)
+        name = get_currency_display_name(currency)
+        if currency == "Not specified":
+            title = "# Confirm the reward with the project"
+            note = "These issues have missing terms or multiple reward labels. They are excluded from ERG estimates."
+        else:
+            title = f"# {name} Bounties"
+            note = (f"One unit is approximately {rate:,.6f} ERG." if rate is not None
+                    else "No current ERG estimate. These rewards are excluded from ERG totals.")
+            note += " [Rates and sources](../currency_prices.md)"
+        _generate_markdown_page(
+            str(directory / f"{get_currency_filename(currency)}.md"), title, rows,
+            bounty_data, conversion_rates, total_bounties, extra_content=note,
         )
-
-        content = ""
-        content += f"*Report generated: {get_current_timestamp()} UTC*\n\n"
-        content += f"![Total Bounties: {len(currency_bounties)}](https://img.shields.io/badge/Total%20Bounties-{len(currency_bounties)}-blue) "
-        if currency_value > 0:
-             content += f"![Total Value: {currency_value:.2f} ERG](https://img.shields.io/badge/Total%20Value-{currency_value:.2f}%20ERG-green)"
-        content += "\n\n"
-
-        content += generate_navigation_section(
-            total_bounties,
-            len(languages),
-            currencies_count,
-            len(orgs),
-            len(conversion_rates),
-            "../"
-        )
-
-        if currency in conversion_rates:
-            rate = conversion_rates[currency]
-            no_rate_inversion = CONSTANTS.get("no_rate_inversion", [])
-            display_rate = 1.0 / rate if currency not in no_rate_inversion and rate > 0 else rate
-            content += f"## Estimated {display_name} rate\n\n1 {currency} ≈ {display_rate:.6f} ERG · [Source](../currency_prices.md)\n\n"
-
-        content += f"## {display_name} Bounties\n\n"
-        # Currency pages show all columns (defaults are True)
-        content += generate_standard_bounty_table(currency_bounties, conversion_rates, link_prefix="../")
-        content += add_footer_buttons("../")
-
-        final_content = wrap_with_guardrails(content, page_title)
-        try:
-            with open(currency_file, 'w', encoding='utf-8') as f:
-                f.write(final_content)
-            logger.debug(f"Successfully wrote {currency_file}")
-        except Exception as e:
-            logger.error(f"Error writing file {currency_file}: {e}")
-            raise
-
-
-    # Don't forget the "Not specified" currency
-    not_specified_bounties = [
-        b for b in bounty_data if b["currency"] == "Not specified"
-    ]
-
-    if not_specified_bounties:
-        not_specified_file = currency_dir / 'not_specified.md'
-        page_title = "# Bounties with Unspecified Value"
-
-        # Build content manually for this special case
-        content = ""
-        content += f"*Report generated: {get_current_timestamp()} UTC*\n\n"
-        content += f"![Total Bounties: {len(not_specified_bounties)}](https://img.shields.io/badge/Total%20Bounties-{len(not_specified_bounties)}-blue)\n\n"
-        content += generate_navigation_section(
-            total_bounties,
-            len(languages), # Recalculate or pass if needed
-            currencies_count,
-            len(orgs), # Recalculate or pass if needed
-            len(conversion_rates),
-            "../"
-        )
-        content += "## Bounties with Unspecified Value\n\n"
-        # Not specified page shows all columns (defaults are True)
-        content += generate_standard_bounty_table(not_specified_bounties, conversion_rates, link_prefix="../")
-        content += "\n[View summary of bounties with unspecified value in summary file →](../summary.md#bounties-with-unspecified-value)\n\n"
-        content += add_footer_buttons("../")
-
-        final_content = wrap_with_guardrails(content, page_title)
-        try:
-            # Cast Path to string for open()
-            with open(str(not_specified_file), 'w', encoding='utf-8') as f:
-                f.write(final_content)
-            logger.debug(f"Successfully wrote {not_specified_file}")
-        except Exception as e:
-            logger.error(f"Error writing file {not_specified_file}: {e}")
-            raise
-
-
-    logger.info(f"Generated {len(currencies_dict) + (1 if not_specified_bounties else 0)} currency-specific files")
 
 
 def generate_price_table(
@@ -598,93 +394,42 @@ def generate_price_table(
     conversion_rates: Dict[str, float],
     total_bounties: int,
     bounties_dir: str,
-    fallback_currencies: set[str] | None = None,
+    quotes: dict[str, Quote] | None = None,
 ) -> None:
-    """
-    Generate a currency price table markdown file.
-
-    Args:
-        bounty_data: List of bounty data
-        conversion_rates: Dictionary of conversion rates
-        total_bounties: Total number of bounties
-        bounties_dir: Bounties directory
-    """
-    languages = group_by_language(bounty_data)
-    currencies_dict = group_by_currency(bounty_data)
-    orgs = group_by_organization(bounty_data)
-    currencies_count = len(currencies_dict) + (1 if any(b["currency"] == "Not specified" for b in bounty_data) else 0)
-
-    logger.info("Generating currency price table")
-
-    price_table_file = Path(bounties_dir) / 'currency_prices.md' # Use Path
-
-    # Build content
-    content = ""
-
-    # Add timestamp - no need to add title here as it's added by wrap_with_guardrails
-    content += f"*Report generated: {get_current_timestamp()} UTC*\n\n"
-
-    # Add navigation badges
-    content += generate_navigation_section(
-        total_bounties,
-        len(languages),
-        currencies_count, # Use calculated count
-        len(orgs),
-        len(conversion_rates)
+    """Publish the specific source and age of each quote used by this scan."""
+    groups = group_by_currency(bounty_data)
+    listed_files = {get_currency_filename(key) for key in groups}
+    content = generate_navigation_section(
+        total_bounties, len(group_by_language(bounty_data)), len(groups),
+        len(group_by_organization(bounty_data)), len(conversion_rates)
     )
-
-
-    # Currency notes mapping from constants
-    currency_notes = CONSTANTS.get("currency_notes", {})
-
-    # Write price table
-    content += "## Conversion estimates\n\n"
-    if fallback_currencies:
-        names = ", ".join(sorted(fallback_currencies))
-        content += f"**Fallback rates used for {names}.** Live data was unavailable for these estimates.\n\n"
-    content += "| Currency | ERG Equivalent | Notes |\n"
-    content += "|----------|----------------|-------|\n"
-
-    listed_files = {get_currency_filename(currency) for currency in currencies_dict}
-    for currency, rate in sorted(conversion_rates.items()):
-        # Get notes
-        notes = currency_notes.get(currency, "")
-
-        # Create currency link using display name
-        currency_link = (format_currency_link(currency) if get_currency_filename(currency) in listed_files
-                         else get_currency_display_name(currency))
-
-        # Get list of currencies that don't need rate inversion from constants
-        no_rate_inversion = CONSTANTS.get("no_rate_inversion", [])
-
-        # Invert the rate to show ERG per token (except for currencies in no_rate_inversion)
-        display_rate = rate
-        if currency not in no_rate_inversion:
-            display_rate = 1.0 / rate if rate > 0 else 0.0
-
-        content += f"| {currency_link} | {display_rate:.6f} | {notes} |\n"
-
-    content += "\n## Sources\n\n"
     content += (
-        "The directory uses the [Spectrum market feed](https://api.spectrum.fi/v1/price-tracking/markets) "
-        "for SigUSD, GORT and RSN. The BENE estimate follows SigUSD. "
-        "The gold estimate uses the XAU/ERG oracle pool's R4 register via "
-        "[Ergo Explorer](https://api.ergoplatform.com/api/v1).\n\n"
-        "These estimates help compare listings. Confirm the reward with the target project's maintainer."
+        "## Conversion estimates\n\n"
+        "Rates are indicative. Confirm the actual reward on the target issue. "
+        "Each source links to the transaction that created the quoted box.\n\n"
+        "| Unit | ERG per unit | Source | Updated (UTC) |\n"
+        "|---|---:|---|---|\n"
     )
-
-    # Add footer with action buttons
-    content += add_footer_buttons()
-
-    # Wrap with guardrails
-    final_content = wrap_with_guardrails(content, "# Currency Prices") # Use wrap_with_guardrails
-
-    # Write to file
-    # Cast Path to string for open()
-    with open(str(price_table_file), 'w', encoding='utf-8') as f:
-        f.write(final_content)
-
-    logger.info("Generated currency price table")
+    for currency, source in SOURCES.items():
+        name = (format_currency_link(currency) if get_currency_filename(currency) in listed_files
+                else get_currency_display_name(currency))
+        quote = (quotes or {}).get(currency)
+        rate = erg_per_unit(currency, conversion_rates)
+        if quote and rate is not None:
+            content += f"| {name} | {rate:,.6f} | [{source.name}]({quote.url}) | {quote.updated:%Y-%m-%d %H:%M} |\n"
+        else:
+            content += f"| {name} | Unavailable | {source.name} | — |\n"
+    content += (
+        "\nPool estimates use reserve ratios before fees and slippage. The pool must have "
+        "updated within seven days. Oracle data expires after 24 hours. "
+        "BENE uses an assumed US dollar per token. Gold is quoted per gram.\n\n"
+        "Issues without one clear amount or a current quote stay listed and are excluded "
+        "from ERG totals and rankings. [Check coverage](status.md) · "
+        "[How rates are calculated](../docs/how-it-works.md#conversion-estimates)\n"
+    )
+    (Path(bounties_dir) / "currency_prices.md").write_text(
+        wrap_with_guardrails(content + add_footer_buttons(), "# Currency prices"), encoding="utf-8"
+    )
 
 
 def generate_high_value_bounties_file(
@@ -707,7 +452,7 @@ def generate_high_value_bounties_file(
     languages = group_by_language(bounty_data)
     currencies_dict = group_by_currency(bounty_data)
     orgs = group_by_organization(bounty_data)
-    currencies_count = len(currencies_dict) + (1 if any(b["currency"] == "Not specified" for b in bounty_data) else 0)
+    currencies_count = len(currencies_dict)
 
     logger.info(f"Generating high-value bounties file (threshold: {high_value_threshold} ERG)")
 
@@ -729,9 +474,9 @@ def generate_high_value_bounties_file(
         len(conversion_rates),
         "" # Relative path from data/
     )
-    content += f"## {page_title.lstrip('# ')}\n\n" # Use title for H2
+    content += "Ranked by [estimated value](currency_prices.md). Confirm terms on the target issue.\n\n"
     # Custom table for high-value bounties
-    content += "| Bounty | Organization | Value | Currency | Primary Language | Target issue |\n"
+    content += "| Bounty | Organization | Estimate | Reward | Primary Language | Target issue |\n"
     content += "|--------|--------------|-------|----------|------------------|--------|\n"
     for bounty in high_value_bounties:
         owner = bounty["owner"]
@@ -743,7 +488,7 @@ def generate_high_value_bounties_file(
         org_link = format_organization_link(owner)
         primary_lang_link = format_language_link(primary_lang)
         currency_link = format_currency_link(currency)
-        content += f"| [{title}]({url}) | {org_link} | {erg_value:.2f} ERG | {currency_link} | {primary_lang_link} | {upstream_status(bounty)} |\n"
+        content += f"| [{title}]({url}) | {org_link} | {erg_value:,.2f} ERG | {bounty['amount']} {currency_link} | {primary_lang_link} | {upstream_status(bounty)} |\n"
 
     content += add_footer_buttons()
 
@@ -776,7 +521,7 @@ def generate_main_file(
     languages = group_by_language(bounty_data)
     currencies_dict = group_by_currency(bounty_data)
     orgs = group_by_organization(bounty_data)
-    currencies_count = len(currencies_dict) + (1 if any(b["currency"] == "Not specified" for b in bounty_data) else 0)
+    currencies_count = len(currencies_dict)
 
     logger.info("Generating main bounty file")
 
@@ -799,7 +544,8 @@ def generate_main_file(
                 "The project maintainer decides who takes the work and whether it qualifies for payment. "
                 "A merged PR can be a partial fix. [Check these references](possibly-resolved.md) before starting.\n\n"
                 "[Unassigned issues](unassigned.md) · "
-                "[Proposals awaiting a bounty label](proposals.md)\n\n")
+                "[Proposals awaiting a bounty label](proposals.md) · "
+                "[Reward estimates and exclusions](status.md#conversion-estimates)\n\n")
 
     content += "## All Bounties\n\n"
     # Main page shows all columns (defaults are True)
@@ -842,9 +588,11 @@ def generate_bounty_discovery_files(
     stale = [b for b in bounty_data if age_days(b) >= 180 and b.get("status", "").lower() == "open"]
 
     unassigned = [b for b in bounty_data if b["status"] == "open"]
+    without_refs = sum(map(no_referenced_work, unassigned))
+    linked = sum(map(has_linked_work, unassigned))
     flagged = [b for b in bounty_data if (b.get("pr_references") or {}).get("merged")]
     views = [
-        ("unassigned.md", "# Unassigned Bounties", unassigned, "value"),
+        ("unassigned.md", "# Unassigned Bounties", unassigned, "unassigned"),
         ("possibly-resolved.md", "# Possibly Resolved Bounties", flagged, "value"),
         ("new-bounties.md", "# New Bounties", bounty_data, "new"),
         ("recently-active.md", "# Recently Active Bounties", bounty_data, "updated"),
@@ -864,9 +612,10 @@ def generate_bounty_discovery_files(
             sort_by=sort_by,
             extra_content={
                 "unassigned.md": (
-                    f"**With open or merged PR references** {sum(map(has_linked_work, unassigned))} "
-                    f"of {len(unassigned)}. Read recent comments and confirm the remaining scope "
-                    "with the project maintainer before starting."
+                    f"**{without_refs} of {len(unassigned)}** have no open or merged PR references "
+                    "in a checked timeline. These appear first. "
+                    f"**{linked}** have linked work. **{len(unassigned) - linked - without_refs}** "
+                    "have unavailable PR history. Read the discussion and ask the maintainer before starting."
                 ),
                 "possibly-resolved.md": "Merged PRs reference these open issues. Check the remaining scope with the project maintainer.",
             }.get(filename, ""),
@@ -895,7 +644,7 @@ def generate_summary_file(
     languages = group_by_language(bounty_data)
     currencies_dict = group_by_currency(bounty_data)
     orgs = group_by_organization(bounty_data)
-    currencies_count = len(currencies_dict) + (1 if any(b["currency"] == "Not specified" for b in bounty_data) else 0)
+    currencies_count = len(currencies_dict)
 
     logger.info("Generating summary file")
 
@@ -917,14 +666,14 @@ def generate_summary_file(
 
     # Projects section
     content += "## Projects\n\n"
-    content += "| Project | Count | Value |\n"
+    content += "| Project | Count | Estimated value |\n"
     content += "|----------|-------|-------|\n"
 
     # Add rows for major projects (those with more than 1 bounty)
     for owner, totals in sorted(project_totals.items(), key=lambda x: x[1]["value"], reverse=True):
         if totals["count"] > 0:
             # Add link to organization page
-            org_link = f"[{owner}](/{bounties_dir}/by_org/{owner.lower()}.md)"
+            org_link = format_organization_link(owner)
             content += f"| {org_link} | {totals['count']} | {totals['value']:,.2f} ERG |\n"
 
     # Add overall total
@@ -937,28 +686,19 @@ def generate_summary_file(
     # Add currency breakdown
     content += "## Currencies\n\n"
 
-    content += "Totals include assigned issues and possible partial fixes. ERG equivalents are estimates and can use fallback rates.\n"
-
-    content += f"\n[View rates and sources →](/{bounties_dir}/currency_prices.md)\n\n"
-
-    content += "| Currency | Count | Total Value (ERG) |\n"
-    content += "|----------|-------|------------------|\n"
-
+    priced = sum(totals["priced"] for totals in currency_totals.values())
+    content += (
+        f"ERG estimates cover **{priced} of {total_bounties}** issues, including assigned work "
+        "and possible partial fixes. [Rates and sources](currency_prices.md) · "
+        "[Check exclusions](status.md#conversion-estimates)\n\n"
+        "| Currency | Count | Native amount | Estimated ERG |\n"
+        "|---|---:|---:|---:|\n"
+    )
     for currency, totals in sorted(currency_totals.items(), key=lambda x: x[1]["value"], reverse=True):
-        # Format the currency name for the file link
-        currency_file_name = get_currency_filename(currency) # Use renamed util function
-
-        # Add link to currency page
-        # Use display name for link text
-        display_name = get_currency_display_name(currency)
-        currency_link = f"[{display_name}](/{bounties_dir}/by_currency/{currency_file_name}.md)"
-
-        content += f"| {currency_link} | {totals['count']} | {totals['value']:.2f} |\n"
-
-    if bounty_data:
-        content += f"\n[View all currencies →](/{bounties_dir}/by_currency/)\n\n"
-    else:
-        content += "\n"
+        native = f"{totals['native']:,f}" if totals["native"] is not None else "—"
+        estimate = f"{totals['value']:,.2f}" if totals["priced"] else "Excluded"
+        content += f"| {format_currency_link(currency)} | {totals['count']} | {native} | {estimate} |\n"
+    content += "\n"
 
     # Add language breakdown
     content += "## Languages\n\n"
@@ -968,10 +708,10 @@ def generate_summary_file(
     for lang, lang_bounties in sorted(languages.items(), key=lambda x: len(x[1]), reverse=True):
         count = len(lang_bounties)
         percentage = (count / total_bounties) * 100 if total_bounties > 0 else 0
-        content += f"| [{lang}](/{bounties_dir}/by_language/{lang.lower()}.md) | {count} | {percentage:.1f}% |\n"
+        content += f"| {format_language_link(lang)} | {count} | {percentage:.1f}% |\n"
 
     if languages:
-        content += f"\n[View all languages →](/{bounties_dir}/by_language/)\n\n"
+        content += f"\n[View all languages →](by_language/)\n\n"
 
 
 
@@ -1034,7 +774,7 @@ def generate_featured_bounties_file(
     languages = group_by_language(bounty_data) # Calculate internally
     currencies_dict = group_by_currency(bounty_data) # Calculate internally
     orgs = group_by_organization(bounty_data)
-    currencies_count = len(currencies_dict) + (1 if any(b["currency"] == "Not specified" for b in bounty_data) else 0)
+    currencies_count = len(currencies_dict)
 
     logger.info("Generating featured bounties file")
 
@@ -1059,8 +799,8 @@ def generate_featured_bounties_file(
     current_date = datetime.now(timezone.utc).strftime("%b %d, %Y")
 
     # Write the featured bounties table
-    content += "## Top Bounties by Value\n\n"
-    content += "| Bounty | Organization | Value | Currency | Target issue |\n"
+    content += "## Top Bounties by Estimated Value\n\n"
+    content += "| Bounty | Organization | Estimate | Reward | Target issue |\n"
     content += "|--------|--------------|-------|----------|--------------|\n"
 
     # Add rows for featured bounties
@@ -1072,12 +812,12 @@ def generate_featured_bounties_file(
         # Calculate ERG equivalent
         erg_equiv = bounty["value"]
 
-        content += f"| [{escape_markdown_link_text(bounty['title'])}]({target_issue_url(bounty)}) | {org_link} | {erg_equiv:.2f} ERG | {currency_link} | {upstream_status(bounty)} |\n"
+        content += f"| [{escape_markdown_link_text(bounty['title'])}]({target_issue_url(bounty)}) | {org_link} | {erg_equiv:,.2f} ERG | {bounty['amount']} {currency_link} | {upstream_status(bounty)} |\n"
 
-    content += "\n## Weekly Summary\n\n"
-    content += "| Date | Open Bounties | Total Value |\n"
+    content += "\n## Scan Summary\n\n"
+    content += "| Date | Open Bounties | [Estimated value](status.md#conversion-estimates) |\n"
     content += "|------|--------------|-------------|\n"
-    content += f"| [{current_date}](/{bounties_dir}/all.md#all-bounties) | {total_bounties} | {total_value:,.2f} ERG |\n\n"
+    content += f"| [{current_date}](all.md#all-bounties) | {total_bounties} | {total_value:,.2f} ERG |\n\n"
 
     # Add footer with action buttons
     content += add_footer_buttons()

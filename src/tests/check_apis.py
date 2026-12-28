@@ -1,58 +1,38 @@
 #!/usr/bin/env python3
-"""
-API Connectivity Check Script
+"""Read-only diagnostic for GitHub and the same quotes the directory consumes."""
 
-This script checks the basic reachability of external APIs used by the bounty finder.
-It performs simple HEAD requests to the base URLs.
-Exits with 0 if all APIs are reachable, 1 otherwise.
-"""
-
-import sys
-import requests
 import logging
+from pathlib import Path
+import sys
 
-# Configure logging for this script
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
-logger = logging.getLogger(__name__)
+import requests
 
-# APIs to check {Name: Base URL}
-APIS_TO_CHECK = {
-    "GitHub API": "https://api.github.com",
-    "Spectrum API": "https://api.spectrum.fi",
-    "Ergo Explorer API": "https://api.ergoplatform.com/api"
-}
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-TIMEOUT = 10  # seconds
+from src.api.currency_client import CurrencyClient, SOURCES, erg_per_unit
 
-def check_api(name: str, url: str) -> bool:
-    """Checks connectivity to a single API endpoint using a HEAD request."""
-    logger.info(f"Checking connectivity to {name} ({url})...")
+
+def main() -> int:
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     try:
-        response = requests.head(url, timeout=TIMEOUT)
-        # Consider any non-5xx status code as reachable for a basic check
-        if response.status_code < 500:
-            logger.info(f"{name} is reachable (Status: {response.status_code}).")
-            return True
+        response = requests.get("https://api.github.com/repos/ErgoDevs/Ergo-Bounties", timeout=10)
+        response.raise_for_status()
+        if response.json().get("full_name", "").lower() != "ergodevs/ergo-bounties":
+            raise ValueError("Wrong repository")
+    except (requests.RequestException, AttributeError, ValueError) as exc:
+        logging.error("GitHub API check failed (%s)", exc)
+        return 1
+    logging.info("GitHub repository metadata retrieved")
+    client = CurrencyClient()
+    rates = client.get_all_rates()
+    for name in SOURCES:
+        if name in rates:
+            logging.info("%s %.6f ERG at %s", name, erg_per_unit(name, rates), client.quotes[name].updated)
         else:
-            logger.error(f"{name} returned status {response.status_code}.")
-            return False
-    except requests.exceptions.RequestException as e:
-        logger.error(f"Failed to connect to {name}: {e}")
-        return False
+            logging.error("No usable %s quote", name)
+    return 0 if rates.keys() == SOURCES.keys() else 1
 
-def main():
-    """Runs connectivity checks for all defined APIs."""
-    all_reachable = True
-    for name, url in APIS_TO_CHECK.items():
-        if not check_api(name, url):
-            all_reachable = False
-
-    if all_reachable:
-        logger.info("All APIs checked are reachable.")
-        sys.exit(0)
-    else:
-        logger.error("One or more APIs are unreachable.")
-        sys.exit(1)
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -132,10 +132,12 @@ def test_process_organizations_dedupes_case_insensitive(processor, mock_github_c
     ]
 
     repos = processor.process_organizations(
-        [{"org": "stabilitynexus"}],
-        [{"owner": "StabilityNexus", "repo": "BenefactionPlatform-Ergo"}],
+        [{"org": "stabilitynexus"}, {"org": "StabilityNexus"}],
+        [{"owner": "StabilityNexus", "repo": "BenefactionPlatform-Ergo"},
+         {"owner": "stabilitynexus", "repo": "benefactionplatform-ergo"}],
     )
 
+    mock_github_client.get_organization_repos.assert_called_once_with("stabilitynexus")
     assert repos == [{"owner": "StabilityNexus", "repo": "BenefactionPlatform-Ergo"}]
 
 

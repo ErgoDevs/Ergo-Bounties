@@ -1,27 +1,24 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2026-12-28 15:35:09 -->
+<!-- Generated on: 2026-12-28 16:27:03 -->
 
-# BENE ($1) Bounties
+# BENE ($1 estimate) Bounties
 
-*Report generated: 2026-12-28 15:35:09 UTC*
+*Report generated: 2026-12-28 16:27:03 UTC*
 
-![Total Bounties: 3](https://img.shields.io/badge/Total%20Bounties-3-blue) ![Total Value: 1220.42 ERG](https://img.shields.io/badge/Total%20Value-1220.42%20ERG-green)
+![Total Bounties: 2](https://img.shields.io/badge/Total%20Bounties-2-blue) · [Estimated value](../currency_prices.md) **5,214.25 ERG** across 2 of 2 issues
 
 ## Navigation
 
 [![All Bounties](https://img.shields.io/badge/All%20Bounties-87-blue)](../all.md) [![By Language](https://img.shields.io/badge/By%20Language-4-green)](../summary.md#languages) [![By Currency](https://img.shields.io/badge/By%20Currency-7-yellow)](../summary.md#currencies) [![By Organization](https://img.shields.io/badge/By%20Organization-5-orange)](../summary.md#projects) [![Unassigned](https://img.shields.io/badge/Unassigned-Check%20first-teal)](../unassigned.md) [![New](https://img.shields.io/badge/New-Recent-blueviolet)](../new-bounties.md) [![Active](https://img.shields.io/badge/Recently%20Active-Updated-success)](../recently-active.md) [![Starter](https://img.shields.io/badge/Starter-Friendly-brightgreen)](../starter-bounties.md) [![Stale](https://img.shields.io/badge/Stale-180d%2B-lightgrey)](../stale-bounties.md)
 
-## Estimated BENE ($1) rate
+One unit is approximately 6.517809 ERG. [Rates and sources](../currency_prices.md)
 
-1 BENE ≈ 1.220422 ERG · [Source](../currency_prices.md)
-
-## BENE ($1) Bounties
+## BENE ($1 estimate) Bounties
 
 |Organisation|Bounty|Value|Age|Updated|Comments|Primary Language|Target issue|
 |---|---|---|---|---|---|---|---|
-| [StabilityNexus](../by_org/stabilitynexus.md) | [BenefactionPlatform-Ergo](https://github.com/StabilityNexus/BenefactionPlatform-Ergo)/[v3: the dev fee can be avoided entirely (two paths)](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/177) | 400 BENE (~Σ488) | 136d | 135d | 2 | [TypeScript](../by_language/typescript.md) | [Discuss](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/177)<br>In progress<br>Open PRs [#174](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/174), [#175](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/175), [#186](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/186) |
-| [StabilityNexus](../by_org/stabilitynexus.md) | [BenefactionPlatform-Ergo](https://github.com/StabilityNexus/BenefactionPlatform-Ergo)/[v3: project identity via singleton NFT](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/176) | 400 BENE (~Σ488) | 136d | 116d | 3 | [TypeScript](../by_language/typescript.md) | [Discuss](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/176)<br>In progress<br>possibly-resolved [#178](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/178)<br>Open PRs [#174](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/174), [#175](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/175), [#181](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/181), [#186](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/186) |
-| [StabilityNexus](../by_org/stabilitynexus.md) | [BenefactionPlatform-Ergo](https://github.com/StabilityNexus/BenefactionPlatform-Ergo)/[Find a bug in the contract](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/78) | 200 BENE (~Σ244) | 387d | 38d | 17 | [TypeScript](../by_language/typescript.md) | [Discuss](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/78)<br>Open PRs [#174](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/174), [#175](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/175), [#183](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/183), [#184](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/184), [#185](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/185) |
+| [StabilityNexus](../by_org/stabilitynexus.md) | [BenefactionPlatform-Ergo](https://github.com/StabilityNexus/BenefactionPlatform-Ergo)/[v3: the dev fee can be avoided entirely (two paths)](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/177) | 400 BENE (~Σ2,607.12) | 136d | 135d | 2 | [TypeScript](../by_language/typescript.md) | [Discuss](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/177)<br>In progress<br>Open PRs [#174](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/174), [#175](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/175), [#186](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/186) |
+| [StabilityNexus](../by_org/stabilitynexus.md) | [BenefactionPlatform-Ergo](https://github.com/StabilityNexus/BenefactionPlatform-Ergo)/[v3: project identity via singleton NFT](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/176) | 400 BENE (~Σ2,607.12) | 136d | 116d | 3 | [TypeScript](../by_language/typescript.md) | [Discuss](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/176)<br>In progress<br>possibly-resolved [#178](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/178)<br>Open PRs [#174](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/174), [#175](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/175), [#181](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/181), [#186](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/186) |
 
 
 ---

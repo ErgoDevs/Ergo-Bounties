@@ -8,20 +8,9 @@
     "g GOLD": "gold"
   },
   "currency_display_names": {
-    "SigUSD": "SigUSD ($1)",
-    "GORT": "GORT (Governance Token)",
-    "RSN": "RSN (Governance Token)",
-    "BENE": "BENE ($1)",
+    "BENE": "BENE ($1 estimate)",
     "g GOLD": "Gold (per gram)",
-    "gGOLD": "Gold (per gram)"
-  },
-  "currency_notes": {
-    "SigUSD": "Stablecoin pegged to USD",
-    "GORT": "Governance token for ErgoDEX",
-    "RSN": "Governance token for Rosen Bridge",
-    "BENE": "Each BENE is worth $1 in ERG",
-    "g GOLD": "Price per gram of gold in ERG",
-    "gGOLD": "Price per gram of gold in ERG"
-  },
-  "no_rate_inversion": ["gGOLD"]
+    "gGOLD": "Gold (per gram)",
+    "Not specified": "Confirm reward"
+  }
 }
