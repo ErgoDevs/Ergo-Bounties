@@ -8,13 +8,13 @@ PYTHON_BIN="${PYTHON_BIN:-python}"
 "$PYTHON_BIN" -m json.tool src/config/constants.json >/dev/null
 "$PYTHON_BIN" -m json.tool src/config/tracked_repos.json >/dev/null
 "$PYTHON_BIN" -m json.tool src/config/tracked_orgs.json >/dev/null
-"$PYTHON_BIN" -m json.tool src/config/extra_bounties.json >/dev/null
+"$PYTHON_BIN" -m src.tests.github_actions_check
 
 for file in submissions/*.json; do
   "$PYTHON_BIN" -m json.tool "$file" >/dev/null
 done
 
-ruby -e 'require "yaml"; Dir[".github/workflows/*.yml"].each { |f| YAML.load_file(f) }'
+ruby -e 'require "yaml"; Dir[".github/**/*.yml"].each { |f| YAML.load_file(f) }'
 "$PYTHON_BIN" -m src.tests.run_bounty_check >/dev/null
 "$PYTHON_BIN" -m pytest -q src/tests
 git diff --check

@@ -2,7 +2,6 @@
 """Validate generated bounty output files."""
 
 import logging
-import json
 import re
 import sys
 from pathlib import Path
@@ -27,19 +26,33 @@ SCRIPT_DIR = Path(__file__).parent.resolve()
 PROJECT_ROOT = SCRIPT_DIR.parent.parent.resolve()
 BOUNTIES_DIR = PROJECT_ROOT / "data"
 README_PATH = PROJECT_ROOT / "README.md"
-EXTRA_BOUNTIES_PATH = PROJECT_ROOT / "src" / "config" / "extra_bounties.json"
-MANUAL_BOUNTY_REQUIRED_FIELDS = {
-    "owner",
-    "repo",
-    "title",
-    "url",
-    "amount",
-    "currency",
-    "primary_lang",
-    "issue_number",
-    "creator",
-    "status",
-}
+
+ISSUE_LINK = re.compile(r"\]\((https://github\.com/[\w.-]+/[\w.-]+/issues/\d+)\)")
+
+
+def directory_errors(markdown: str, *, primary: bool = False) -> list[str]:
+    """Repeated action links and PR references are valid. Duplicate issue rows are not."""
+    errors = []
+    seen = set()
+    if "filename=submissions/" in markdown or "/Ergo-Bounties/new/" in markdown:
+        errors.append("Contains a legacy submission link")
+    if primary and "|Organisation|Bounty|Value|" not in markdown:
+        errors.append("Missing primary bounty table")
+    for line in markdown.splitlines():
+        if not line.startswith("| "):
+            continue
+        issue = ISSUE_LINK.search(line)
+        if not issue:
+            continue
+        url = issue.group(1).lower()
+        if primary and url in seen:
+            errors.append(f"Duplicate issue row {url}")
+        seen.add(url)
+        if f"[ask to claim]({url}#issuecomment-new)" not in line.lower() and f"[discuss]({url})" not in line.lower():
+            errors.append(f"Missing target issue action for {url}")
+    if primary and len(seen) != count_bounty_table_rows(markdown):
+        errors.append("Every bounty row must have a distinct target issue")
+    return errors
 
 
 def count_bounty_table_rows(markdown_text: str) -> int:
@@ -101,6 +114,9 @@ def validate_output_files(bounties_dir: Path) -> bool:
 
     key_files = [
         "all.md",
+        "proposals.md",
+        "unassigned.md",
+        "possibly-resolved.md",
         "summary.md",
         "featured_bounties.md",
         "currency_prices.md",
@@ -120,8 +136,15 @@ def validate_output_files(bounties_dir: Path) -> bool:
             print_status(f"Checking {filename}", False, details)
             overall_success = False
 
+    all_bounties = bounties_dir / "all.md"
+    no_listings = all_bounties.exists() and count_bounty_table_rows(all_bounties.read_text(encoding="utf-8")) == 0
     for subdir_name in ["by_language", "by_currency", "by_org"]:
         subdir_path = bounties_dir / subdir_name
+        if no_listings:
+            if any(subdir_path.glob("*.md")):
+                print_status(f"Checking {subdir_name}/ directory", False, "Stale category entries remain.")
+                overall_success = False
+            continue
         if not subdir_path.is_dir():
             print_status(f"Checking {subdir_name}/ directory", False, "Directory not found.")
             overall_success = False
@@ -150,19 +173,11 @@ def validate_output_files(bounties_dir: Path) -> bool:
             )
             overall_success = False
 
-    all_bounties = bounties_dir / "all.md"
-    if all_bounties.exists():
-        issue_urls = re.findall(
-            r"https://github\.com/[^)\s]+/(?:issues|pull)/\d+",
-            all_bounties.read_text(encoding="utf-8"),
-        )
-        normalized = [url.lower() for url in issue_urls if "ergodevs/ergo-bounties/new/" not in url.lower()]
-        duplicates = sorted({url for url in normalized if normalized.count(url) > 1})
-        if duplicates:
-            print_status("Checking duplicate bounty URLs", False, f"Found {len(duplicates)} duplicate(s).")
+    for page in bounties_dir.rglob("*.md"):
+        errors = directory_errors(page.read_text(encoding="utf-8"), primary=page == all_bounties)
+        if errors:
+            print_status(f"Checking target issues in {page.name}", False, ", ".join(errors[:3]))
             overall_success = False
-        else:
-            print_status("Checking duplicate bounty URLs", True, "No duplicates.")
 
     summary_file = bounties_dir / "summary.md"
     high_value_file = bounties_dir / "high-value-bounties.md"
@@ -217,42 +232,6 @@ def validate_output_files(bounties_dir: Path) -> bool:
             overall_success = False
         else:
             print_status("Checking README high-value badge", True, "README matches high-value page.")
-
-    if EXTRA_BOUNTIES_PATH.exists():
-        try:
-            extra_bounties = json.loads(EXTRA_BOUNTIES_PATH.read_text(encoding="utf-8"))
-        except json.JSONDecodeError as exc:
-            print_status("Checking manual bounty config", False, f"Invalid JSON: {exc}")
-            return False
-
-        config_ok = isinstance(extra_bounties, list)
-        bad_entries = []
-        if config_ok:
-            for index, bounty in enumerate(extra_bounties):
-                if not isinstance(bounty, dict):
-                    bad_entries.append(f"entry {index} is not an object")
-                    continue
-                missing = sorted(field for field in MANUAL_BOUNTY_REQUIRED_FIELDS if not str(bounty.get(field, "")).strip())
-                if missing:
-                    bad_entries.append(f"entry {index} missing {', '.join(missing)}")
-                url = str(bounty.get("url", "")).strip()
-                if url and not (url.startswith("https://") or url.startswith("http://") or url.startswith("#")):
-                    bad_entries.append(f"entry {index} has unsupported url {url}")
-                amount = str(bounty.get("amount", "")).strip()
-                if amount not in {"Ongoing", "Not specified"}:
-                    try:
-                        if float(amount) <= 0:
-                            bad_entries.append(f"entry {index} amount must be positive")
-                    except ValueError:
-                        bad_entries.append(f"entry {index} amount is not numeric/Ongoing/Not specified")
-        if not config_ok:
-            print_status("Checking manual bounty config", False, "Expected a list.")
-            overall_success = False
-        elif bad_entries:
-            print_status("Checking manual bounty config", False, "; ".join(bad_entries[:3]))
-            overall_success = False
-        else:
-            print_status("Checking manual bounty config", True, "Manual bounties are structurally valid.")
 
     if overall_success:
         logger.info("All required output files validated successfully.")

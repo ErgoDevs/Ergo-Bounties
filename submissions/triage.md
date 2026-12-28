@@ -1,30 +1,38 @@
-# Submission Triage
+# Legacy submission tracking
 
-Generated: 2026-12-27 15:47 UTC
+New claims go to the [target issue](/docs/bounty-submission-guide.md). These PRs preserve earlier requests. A merge alone does not confirm an award.
 
-## Ready Review
+Generated: 2026-12-28 13:11 UTC
 
-- [#208](https://github.com/ErgoDevs/Ergo-Bounties/pull/208) \[EDUCATIONAL\] Lock a payment behind a secret, with a refund deadline (ready-review)
-- [#207](https://github.com/ErgoDevs/Ergo-Bounties/pull/207) \[EDUCATIONAL\] Price a sale from an oracle data input (ready-review)
-- [#200](https://github.com/ErgoDevs/Ergo-Bounties/pull/200) \[EDUCATIONAL\] Height-locked savings box first-contract tutorial (ready-review)
-- [#76](https://github.com/ErgoDevs/Ergo-Bounties/pull/76) Create ergoplatform-ergo-1384.json (payment request, 1000 SigUSD) (ready-review)
-- [#55](https://github.com/ErgoDevs/Ergo-Bounties/pull/55) Create ergoplatform-ergo-1909.json (reservation, 200 SigUSD) (ready-review)
-- [#46](https://github.com/ErgoDevs/Ergo-Bounties/pull/46) Create ergoplatform-ergo-2184.json (payment request, 1 g GOLD) (ready-review)
-- [#45](https://github.com/ErgoDevs/Ergo-Bounties/pull/45) Create ergoplatform-sigmastate-interpreter-1114.json (reservation, 500 ERG) (ready-review)
-
-## Payment Ready
-
-None.
-
-## Waiting Upstream
-
-- [#198](https://github.com/ErgoDevs/Ergo-Bounties/pull/198) Claim/ergoplatform ergo 1884 (upstream-unmerged)
-- [#197](https://github.com/ErgoDevs/Ergo-Bounties/pull/197) Create startebessa12000-blip-fleet-sdk-docs-8.json (upstream-unmerged)
-
-## Stale
-
-None.
-
-## Invalid
-
-None.
+| Legacy PR | Target issue | Assigned to | Work PR | Checks |
+|---|---|---|---|---|
+| [#208](https://github.com/ErgoDevs/Ergo-Bounties/pull/208) \[EDUCATIONAL\] Lock a payment behind a secret, with a refund deadline | [unconfirmed](https://github.com/ergoplatform/grow-ergo/issues/15) | — | [merged](https://github.com/ergoplatform/ergodocs/pull/844) | ready-review |
+| [#207](https://github.com/ErgoDevs/Ergo-Bounties/pull/207) \[EDUCATIONAL\] Price a sale from an oracle data input | [unconfirmed](https://github.com/ergoplatform/grow-ergo/issues/15) | — | [merged](https://github.com/ergoplatform/ergodocs/pull/843) | ready-review |
+| [#204](https://github.com/ErgoDevs/Ergo-Bounties/pull/204) \[WIP\] Bounty ergoplatform/ergo#1156 - include dataInputs in mempool family weights | [open](https://github.com/ergoplatform/ergo/issues/1156) | — | [unmerged](https://github.com/ergoplatform/ergo/pull/3031) | passed |
+| [#200](https://github.com/ErgoDevs/Ergo-Bounties/pull/200) \[EDUCATIONAL\] Height-locked savings box first-contract tutorial | [unconfirmed](https://github.com/ergoplatform/grow-ergo/issues/15) | — | [merged](https://github.com/ergoplatform/ergodocs/pull/786) | ready-review |
+| [#198](https://github.com/ErgoDevs/Ergo-Bounties/pull/198) Claim/ergoplatform ergo 1884 | [open](https://github.com/ergoplatform/ergo/issues/1884) | — | [unmerged](https://github.com/ergoplatform/ergo/pull/2972) | upstream-unmerged |
+| [#197](https://github.com/ErgoDevs/Ergo-Bounties/pull/197) Create startebessa12000-blip-fleet-sdk-docs-8.json | [closed](https://github.com/fleet-sdk/docs/issues/8) | — | [unmerged](https://github.com/fleet-sdk/docs/pull/22) | upstream-unmerged |
+| [#171](https://github.com/ErgoDevs/Ergo-Bounties/pull/171) Claim Bounty ergoplatform/ergo#1915 (1000 SigUSD) | [assigned](https://github.com/ergoplatform/ergo/issues/1915) | ApexTheory | [unmerged](https://github.com/ergoplatform/ergo/pull/2749) | passed |
+| [#166](https://github.com/ErgoDevs/Ergo-Bounties/pull/166) Claim bounty for ergoplatform/sigmastate-interpreter#1037 (200 ERG) | [open](https://github.com/ergoplatform/sigmastate-interpreter/issues/1037) | — | [unmerged](https://github.com/ergoplatform/sigmastate-interpreter/pull/1218) | passed |
+| [#120](https://github.com/ErgoDevs/Ergo-Bounties/pull/120) Claim bounty for ergoplatform/sigmastate-interpreter#602 (200 ERG) | [open](https://github.com/ergoplatform/sigmastate-interpreter/issues/602) | — | [unmerged](https://github.com/ergoplatform/sigmastate-interpreter/pull/1201) | passed |
+| [#119](https://github.com/ErgoDevs/Ergo-Bounties/pull/119) Claim bounty for ergoplatform/sigmastate-interpreter#574 (200 SigUSD) | [open](https://github.com/ergoplatform/sigmastate-interpreter/issues/574) | — | [unmerged](https://github.com/ergoplatform/sigmastate-interpreter/pull/1200) | passed |
+| [#118](https://github.com/ErgoDevs/Ergo-Bounties/pull/118) Claim bounty for ergoplatform/ergo#1005 (100 ERG) | [open](https://github.com/ergoplatform/ergo/issues/1005) | — | [unmerged](https://github.com/ergoplatform/ergo/pull/2764) | passed |
+| [#115](https://github.com/ErgoDevs/Ergo-Bounties/pull/115) Claim bounty for ergoplatform/ergo#1051 (200 ERG) | [open](https://github.com/ergoplatform/ergo/issues/1051) | — | [unmerged](https://github.com/ergoplatform/ergo/pull/2761) | passed |
+| [#114](https://github.com/ErgoDevs/Ergo-Bounties/pull/114) Claim bounty for ergoplatform/ergo#2095 (100 SigUSD) | [open](https://github.com/ergoplatform/ergo/issues/2095) | — | [unmerged](https://github.com/ergoplatform/ergo/pull/2760) | passed |
+| [#112](https://github.com/ErgoDevs/Ergo-Bounties/pull/112) Claim bounty for ergoplatform/sigmastate-interpreter#1035 (500 SigUSD) | [open](https://github.com/ergoplatform/sigmastate-interpreter/issues/1035) | — | [unmerged](https://github.com/ergoplatform/sigmastate-interpreter/pull/1199) | passed |
+| [#111](https://github.com/ErgoDevs/Ergo-Bounties/pull/111) Claim bounty for ergoplatform/sigmastate-interpreter#616 (500 SigUSD) | [open](https://github.com/ergoplatform/sigmastate-interpreter/issues/616) | — | [unmerged](https://github.com/ergoplatform/sigmastate-interpreter/pull/1198) | passed |
+| [#110](https://github.com/ErgoDevs/Ergo-Bounties/pull/110) Work in progress: input-output-hk/scrypto#89 (Check or restore keys during sliced tree recovery) | [assigned](https://github.com/input-output-hk/scrypto/issues/89) | knizhnik | [unmerged](https://github.com/input-output-hk/scrypto/pull/121) | passed |
+| [#109](https://github.com/ErgoDevs/Ergo-Bounties/pull/109) Work in progress: ergoplatform/ergo#1318 (Unsupported HTTP method: HTTP method too long) | [open](https://github.com/ergoplatform/ergo/issues/1318) | — | [unmerged](https://github.com/ergoplatform/ergo/pull/2757) | passed |
+| [#108](https://github.com/ErgoDevs/Ergo-Bounties/pull/108) Work in progress: ergoplatform/ergo#938 (\[API\] Specify context variables in creating transaction) | [open](https://github.com/ergoplatform/ergo/issues/938) | — | [unmerged](https://github.com/ergoplatform/ergo/pull/2756) | passed |
+| [#103](https://github.com/ErgoDevs/Ergo-Bounties/pull/103) Claim Bounty ergoplatform/ergo#1668 (1000 SigUSD) | [assigned](https://github.com/ergoplatform/ergo/issues/1668) | pragmaxim | [unmerged](https://github.com/ergoplatform/ergo/pull/2751) | passed |
+| [#102](https://github.com/ErgoDevs/Ergo-Bounties/pull/102) Claim Bounty ergoplatform/ergo#1868 (500 SigUSD) | [assigned](https://github.com/ergoplatform/ergo/issues/1868) | pragmaxim | [unmerged](https://github.com/ergoplatform/ergo/pull/2750) | passed |
+| [#100](https://github.com/ErgoDevs/Ergo-Bounties/pull/100) Claim Bounty BetterMoneyLabs/chaincash-rs#31 (50 GORT) | [open](https://github.com/BetterMoneyLabs/chaincash-rs/issues/31) | — | [unmerged](https://github.com/BetterMoneyLabs/chaincash-rs/pull/65) | passed |
+| [#99](https://github.com/ErgoDevs/Ergo-Bounties/pull/99) Claim Bounty BetterMoneyLabs/chaincash-rs#28 (200 GORT) | [assigned](https://github.com/BetterMoneyLabs/chaincash-rs/issues/28) | sethdusek | [unmerged](https://github.com/BetterMoneyLabs/chaincash-rs/pull/67) | passed |
+| [#98](https://github.com/ErgoDevs/Ergo-Bounties/pull/98) Claim Bounty BetterMoneyLabs/chaincash-rs#42 (500 GORT) | [open](https://github.com/BetterMoneyLabs/chaincash-rs/issues/42) | — | [unmerged](https://github.com/BetterMoneyLabs/chaincash-rs/pull/68) | passed |
+| [#97](https://github.com/ErgoDevs/Ergo-Bounties/pull/97) Claim Bounty BetterMoneyLabs/chaincash-rs#46 (500 GORT) | [assigned](https://github.com/BetterMoneyLabs/chaincash-rs/issues/46) | laruh | [unmerged](https://github.com/BetterMoneyLabs/chaincash-rs/pull/66) | passed |
+| [#96](https://github.com/ErgoDevs/Ergo-Bounties/pull/96) Claim Bounty BetterMoneyLabs/chaincash#3 (500 GORT) | [open](https://github.com/BetterMoneyLabs/chaincash/issues/3) | — | [unmerged](https://github.com/BetterMoneyLabs/chaincash/pull/21) | passed |
+| [#95](https://github.com/ErgoDevs/Ergo-Bounties/pull/95) Claim Bounty ergoplatform/ergo#2157 (200 SigUSD) | [assigned](https://github.com/ergoplatform/ergo/issues/2157) | ccellado | [unmerged](https://github.com/ergoplatform/ergo/pull/2746) | passed |
+| [#76](https://github.com/ErgoDevs/Ergo-Bounties/pull/76) Create ergoplatform-ergo-1384.json (payment request, 1000 SigUSD) | [assigned](https://github.com/ergoplatform/ergo/issues/1384) | ApexTheory | [merged](https://github.com/ergoplatform/ergo/pull/2459) | ready-review |
+| [#55](https://github.com/ErgoDevs/Ergo-Bounties/pull/55) Create ergoplatform-ergo-1909.json (reservation, 200 SigUSD) | [closed](https://github.com/ergoplatform/ergo/issues/1909) | pragmaxim | [merged](https://github.com/ergoplatform/ergo/pull/2456) | ready-review |
+| [#46](https://github.com/ErgoDevs/Ergo-Bounties/pull/46) Create ergoplatform-ergo-2184.json (payment request, 1 g GOLD) | [closed](https://github.com/ergoplatform/ergo/issues/2184) | ccellado | [merged](https://github.com/ergoplatform/ergo/pull/2376) | ready-review |
+| [#45](https://github.com/ErgoDevs/Ergo-Bounties/pull/45) Create ergoplatform-sigmastate-interpreter-1114.json (reservation, 500 ERG) | [closed](https://github.com/ergoplatform/sigmastate-interpreter/issues/1114) | — | [merged](https://github.com/ergoplatform/sigmastate-interpreter/pull/1177) | ready-review |

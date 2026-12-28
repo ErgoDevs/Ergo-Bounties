@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Triage Ergo-Bounties submission pull requests."""
+"""Track legacy submission PRs against the actual decisions on target issues."""
 
 from __future__ import annotations
 
@@ -10,11 +10,18 @@ import json
 import os
 import re
 import sys
+import time
+from http.client import HTTPException
+from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 from urllib.request import Request, urlopen
 
+if __name__ == "__main__" or not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from src.target_issue import target_status
 
 VALID_STATUSES = {"in-progress", "awaiting-review", "reviewed", "paid"}
 PLACEHOLDERS = {"", "YOUR_GITHUB_USERNAME", "YOUR_WALLET_ADDRESS", "YOUR_CONTACT_INFO"}
@@ -41,6 +48,24 @@ LABEL_DESCRIPTIONS = {
 }
 
 
+class FetchError(Exception):
+    """No trustworthy file or API response was available. Defer all PR actions."""
+
+
+def retry_read(read):
+    """Bound retries to idempotent reads. Never replay a write."""
+    for attempt in range(3):
+        try:
+            return read()
+        except HTTPError as exc:
+            if attempt == 2 or (exc.code not in {408, 429} and exc.code < 500):
+                raise
+        except (OSError, HTTPException):
+            if attempt == 2:
+                raise
+        time.sleep(2 ** attempt)
+
+
 class GitHub:
     def __init__(self, repo: str, token: str) -> None:
         self.repo = repo
@@ -61,10 +86,13 @@ class GitHub:
         )
         if body is not None:
             req.add_header("Content-Type", "application/json")
-        with urlopen(req, timeout=30) as response:
-            if response.status == 204:
-                return None
-            return json.loads(response.read().decode())
+        def send():
+            with urlopen(req, timeout=30) as response:
+                if response.status == 204:
+                    return None
+                return json.loads(response.read().decode())
+
+        return retry_read(send) if method == "GET" else send()
 
     def get_all(self, path: str) -> list[Any]:
         out: list[Any] = []
@@ -82,6 +110,7 @@ class GitHub:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--dry-run", action="store_true", help="Skip all GitHub writes")
     parser.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", "ErgoDevs/Ergo-Bounties"))
     parser.add_argument("--pr", type=int, help="Only triage one pull request")
     parser.add_argument("--comment", action="store_true", help="Create/update a triage comment on --pr")
@@ -96,9 +125,8 @@ def parse_args() -> argparse.Namespace:
 
 
 def github_pr_url(value: str) -> tuple[str, str, int] | None:
-    parsed = urlparse(value)
-    match = re.fullmatch(r"/([^/]+)/([^/]+)/pull/(\d+)", parsed.path)
-    if parsed.netloc.lower() != "github.com" or not match:
+    match = re.fullmatch(r"https://github\.com/([\w.-]+)/([\w.-]+)/pull/([1-9]\d*)", value, re.I)
+    if not match:
         return None
     return match.group(1), match.group(2), int(match.group(3))
 
@@ -131,46 +159,94 @@ def normalize_bounty_id(value: str) -> str:
     return raw.lower()
 
 
-def read_submission(gh: GitHub, path: str, sha: str, raw_url: str = "") -> tuple[dict[str, Any] | None, str | None]:
-    try:
-        if raw_url:
+def claim_key(data: dict[str, Any]) -> str:
+    """The target URL disambiguates short IDs such as ergo#1156."""
+    original = str(data.get("original_issue_link") or "").strip()
+    declared = normalize_bounty_id(data.get("bounty_id"))
+    if declared.startswith("program-"):
+        # Separate tutorials can link to the same program discussion.
+        return normalize_bounty_id(data.get("work_link")) or declared
+    if github_issue_url(original):
+        return normalize_bounty_id(original)
+    return declared
+
+
+def read_submission(
+    gh: GitHub, path: str, sha: str, raw_url: str = "", head_repo: str = ""
+) -> tuple[dict[str, Any] | None, str | None]:
+    """Only a successfully downloaded file can generate a validation finding."""
+    raw = None
+    parsed = urlparse(raw_url)
+    if (parsed.scheme == "https" and parsed.netloc in {"github.com", "raw.githubusercontent.com"}
+            and sha in parsed.path.split("/")):
+        # Do not send the API token to a raw file URL or its redirect targets.
+        def download():
             req = Request(raw_url, headers={"User-Agent": "Ergo-Bounties-submission-triage"})
-            with urlopen(req, timeout=30) as response:
-                raw = response.read().decode()
-        else:
-            content = gh.request("GET", f"/repos/{gh.repo}/contents/{path}?ref={sha}")
-            raw = base64.b64decode(content["content"]).decode()
-        return json.loads(raw), None
-    except Exception as exc:  # noqa: BLE001 - user-facing validation error
+            with urlopen(req, timeout=10) as response:
+                if response.headers.get("Content-Type", "").startswith("text/html"):
+                    raise HTTPException("unexpected HTML response")
+                return response.read()
+
+        try:
+            raw = retry_read(download)
+        except (OSError, HTTPException):
+            pass
+
+    if raw is None:
+        repo = head_repo or gh.repo
+        endpoint = f"/repos/{repo}/contents/{quote(path)}?ref={quote(sha, safe='')}"
+        try:
+            content = gh.request("GET", endpoint)
+            if content.get("encoding") != "base64":
+                raise FetchError("submission content unavailable at PR head")
+            raw = base64.b64decode("".join(content["content"].split()), validate=True)
+        except HTTPError as exc:
+            raise FetchError(f"cannot fetch submission at PR head (HTTP {exc.code})") from exc
+        except (OSError, HTTPException, ValueError, KeyError, TypeError, AttributeError) as exc:
+            raise FetchError("cannot read submission at PR head") from exc
+
+    try:
+        data = json.loads(raw)
+    except (ValueError, RecursionError) as exc:
         return None, f"cannot parse JSON: {exc}"
+    if not isinstance(data, dict):
+        return None, "submission must be a JSON object"
+    return data, None
 
 
 def github_issue_url(value: str) -> tuple[str, str, int] | None:
-    parsed = urlparse(value)
-    match = re.fullmatch(r"/([^/]+)/([^/]+)/(?:issues|pull)/(\d+)", parsed.path)
-    if parsed.netloc.lower() != "github.com" or not match:
+    match = re.fullmatch(r"https://github\.com/([\w.-]+)/([\w.-]+)/(?:issues|pull)/([1-9]\d*)", value, re.I)
+    if not match:
         return None
     return match.group(1), match.group(2), int(match.group(3))
 
 
-def issue_author(gh: GitHub, value: str) -> str:
-    parsed = github_issue_url(value)
+def target_issue(gh: GitHub, data: dict[str, Any]) -> dict[str, str]:
+    parsed = github_issue_url(str(data.get("original_issue_link", "")).strip())
     if not parsed:
-        return ""
+        match = re.fullmatch(r"([\w.-]+)/([\w.-]+)#([1-9]\d*)", str(data.get("bounty_id", "")))
+        if not match:
+            return {}
+        parsed = match.groups()
     owner, repo, number = parsed
     try:
         issue = gh.request("GET", f"/repos/{owner}/{repo}/issues/{number}")
-        return issue["user"]["login"]
-    except HTTPError:
-        return ""
+        if not isinstance(issue, dict) or "state" not in issue:
+            raise FetchError("incomplete target issue response")
+        return {
+            "url": issue["html_url"],
+            "status": "PR only" if "pull_request" in issue else target_status(issue),
+            "author": (issue.get("user") or {}).get("login", ""),
+            "assignees": ", ".join(a["login"] for a in issue.get("assignees", [])),
+        }
+    except (OSError, HTTPException, ValueError, KeyError) as exc:
+        raise FetchError("cannot check target issue") from exc
 
 
 def submission_labels(data: dict[str, Any], issues: list[str], linked_merged: bool | None) -> set[str]:
     labels: set[str] = set()
     status = str(data.get("status", "")).lower()
     joined = "\n".join(issues)
-    if "cannot parse JSON" in joined:
-        labels.add("invalid-json")
     if "wallet_address" in joined:
         labels.add("missing-wallet")
     if "not merged" in joined:
@@ -179,7 +255,8 @@ def submission_labels(data: dict[str, Any], issues: list[str], linked_merged: bo
         labels.add("stale-reservation")
     if "duplicate" in joined:
         labels.add("duplicate-bounty")
-    fatal_words = ("missing", "placeholder", "invalid", "must be", "does not match", "expected one of")
+    fatal_words = ("missing", "placeholder", "invalid", "must be", "does not match", "expected one of",
+                   "is not YYYY-MM-DD", "submissions require")
     if any(word in joined for word in fatal_words):
         labels.add("invalid-submission")
     if not issues and status == "awaiting-review" and linked_merged is True:
@@ -195,6 +272,7 @@ def validate_submission(
     file_path: str,
     data: dict[str, Any],
     bounty_claims: dict[str, list[int]],
+    target: dict[str, str] | None = None,
 ) -> tuple[list[str], set[str], str, bool | None, str, dt.date | None]:
     issues: list[str] = []
     required = [
@@ -209,23 +287,28 @@ def validate_submission(
     ]
     status = str(data.get("status", "")).lower()
     linked_merged: bool | None = None
-    reviewer = issue_author(gh, str(data.get("original_issue_link", "")).strip())
+    if target is None:
+        target = target_issue(gh, data)
+    reviewer = target.get("author", "")
     expected_date: dt.date | None = None
 
     for key in required:
         value = data.get(key)
-        if key == "work_link" and status == "in-progress":
+        if key in {"work_link", "submission_date"} and status == "in-progress":
             continue
         if str(value or "").strip() in PLACEHOLDERS:
             issues.append(f"`{key}` is missing or still a placeholder")
 
-    if "original_issue_link" in data and not github_issue_url(str(data.get("original_issue_link", ""))):
+    if data.get("original_issue_link") and not github_issue_url(str(data["original_issue_link"])):
         issues.append("`original_issue_link` must be a GitHub issue or PR URL")
 
-    if not isinstance(data.get("bounty_value"), (int, float)) or data.get("bounty_value", 0) <= 0:
+    if type(data.get("bounty_value")) not in (int, float) or data["bounty_value"] <= 0:
         issues.append("`bounty_value` must be a positive number")
 
-    if status not in VALID_STATUSES:
+    if data.get("contact_method") == "YOUR_CONTACT_INFO":
+        issues.append("`contact_method` is still a placeholder")
+
+    if status not in VALID_STATUSES or status != data.get("status"):
         issues.append(f"`status` is `{data.get('status')}`, expected one of {', '.join(sorted(VALID_STATUSES))}")
 
     expected = str(data.get("expected_completion", "")).strip()
@@ -253,37 +336,41 @@ def validate_submission(
             owner, repo, number = parsed
             try:
                 linked = gh.request("GET", f"/repos/{owner}/{repo}/pulls/{number}")
-                linked_merged = bool(linked.get("merged"))
+                if not isinstance(linked, dict) or not isinstance(linked.get("merged"), bool):
+                    raise FetchError("incomplete linked PR response")
+                linked_merged = linked["merged"]
                 if status in {"awaiting-review", "reviewed", "paid"} and not linked.get("merged"):
                     issues.append(f"linked work PR `{owner}/{repo}#{number}` is not merged")
                 if linked.get("state") == "closed" and not linked.get("merged"):
                     issues.append(f"linked work PR `{owner}/{repo}#{number}` closed unmerged")
-            except HTTPError as exc:
-                issues.append(f"cannot fetch linked work PR `{owner}/{repo}#{number}`: HTTP {exc.code}")
-    elif status in {"awaiting-review", "reviewed", "paid"}:
-        issues.append("`work_link` is missing or still a placeholder")
+            except (OSError, HTTPException, ValueError) as exc:
+                raise FetchError(f"cannot fetch linked work PR `{owner}/{repo}#{number}`") from exc
 
     if status == "paid":
-        if not str(data.get("payment_tx_id", "")).strip():
+        if not isinstance(data.get("payment_tx_id"), str) or not data["payment_tx_id"].strip():
             issues.append("`paid` submissions require `payment_tx_id`")
-        if not str(data.get("payment_date", "")).strip():
+        payment_date = str(data.get("payment_date") or "").strip()
+        if not payment_date:
             issues.append("`paid` submissions require `payment_date`")
+        else:
+            try:
+                dt.date.fromisoformat(payment_date)
+            except ValueError:
+                issues.append("`payment_date` is not YYYY-MM-DD")
 
-    if status == "reviewed" and not reviewer:
-        issues.append("reviewer could not be inferred from `original_issue_link`")
+    if status == "reviewed" and target.get("status") != "approved":
+        issues.append("target maintainer approval not confirmed")
 
     if str(data.get("contributor", "")).strip().lower() != pr["user"]["login"].lower():
         issues.append(f"`contributor` does not match PR author `{pr['user']['login']}`")
 
-    bounty_id = normalize_bounty_id(str(data.get("bounty_id", "")).strip())
-    if not bounty_id:
-        bounty_id = normalize_bounty_id(str(data.get("original_issue_link", "")).strip())
+    bounty_id = claim_key(data)
     duplicates = [n for n in bounty_claims.get(bounty_id, []) if n != pr["number"]]
     if bounty_id and duplicates:
         issues.append(f"duplicate bounty claim also open in PR(s): {', '.join(f'#{n}' for n in duplicates)}")
 
     prefixed = [f"{file_path}: {issue}" for issue in issues]
-    return prefixed, submission_labels(data, prefixed, linked_merged), bounty_id, linked_merged, reviewer, expected_date
+    return prefixed, submission_labels(data, issues, linked_merged), bounty_id, linked_merged, reviewer, expected_date
 
 
 def pr_files_by_number(gh: GitHub, prs: list[dict[str, Any]]) -> dict[int, list[dict[str, Any]]]:
@@ -301,9 +388,16 @@ def submission_data_by_pr(
         entries: list[dict[str, Any]] = []
         for item in files_by_pr.get(pr["number"], []):
             path = item["filename"]
-            if path.startswith("submissions/") and path.endswith(".json"):
-                data, error = read_submission(gh, path, pr["head"]["sha"], item.get("raw_url", ""))
-                entries.append({"path": path, "data": data, "error": error})
+            if item.get("status") != "removed" and re.fullmatch(r"submissions/[^/]+\.json", path):
+                head = pr["head"]
+                try:
+                    data, error = read_submission(
+                        gh, path, head["sha"], item.get("raw_url", ""),
+                        (head.get("repo") or {}).get("full_name", ""),
+                    )
+                    entries.append({"path": path, "data": data, "error": error})
+                except FetchError as exc:
+                    entries.append({"path": path, "error": str(exc), "deferred": True})
         out[pr["number"]] = entries
     return out
 
@@ -313,9 +407,7 @@ def bounty_claims(submissions: dict[int, list[dict[str, Any]]]) -> dict[str, lis
     for pr_number, entries in submissions.items():
         for entry in entries:
             data = entry.get("data") or {}
-            bounty_id = normalize_bounty_id(str(data.get("bounty_id", "")).strip())
-            if not bounty_id:
-                bounty_id = normalize_bounty_id(str(data.get("original_issue_link", "")).strip())
+            bounty_id = claim_key(data)
             if bounty_id:
                 claims.setdefault(bounty_id, []).append(pr_number)
     return claims
@@ -346,19 +438,34 @@ def triage_pr(
     bounty_ids: list[str] = []
     reviewers: set[str] = set()
     expired_dates: list[dt.date] = []
+    deferred = False
+    targets = []
     if not submissions:
         issues.append("no changed `submissions/*.json` file")
         labels.add("invalid-submission")
 
     for entry in submissions:
         path, data, error = entry["path"], entry.get("data"), entry.get("error")
-        if error:
+        if entry.get("deferred"):
+            deferred = True
             issues.append(f"{path}: {error}")
-            labels.update({"invalid-json", "invalid-submission"})
+        elif error:
+            issues.append(f"{path}: {error}")
+            labels.add("invalid-submission")
+            if error.startswith("cannot parse JSON:"):
+                labels.add("invalid-json")
         elif isinstance(data, dict):
-            new_issues, new_labels, bounty_id, _linked_merged, reviewer, expected_date = validate_submission(
-                gh, pr, path, data, claims
-            )
+            try:
+                target = target_issue(gh, data)
+                new_issues, new_labels, bounty_id, merged, reviewer, expected_date = validate_submission(
+                    gh, pr, path, data, claims, target
+                )
+            except FetchError as exc:
+                deferred = True
+                issues.append(f"{path}: {exc}")
+                continue
+            work = data["work_link"].strip() if merged is not None else None
+            targets.append({**target, "work": work, "merged": merged})
             issues.extend(new_issues)
             labels.update(new_labels)
             if bounty_id:
@@ -383,7 +490,9 @@ def triage_pr(
         "author": pr["user"]["login"],
         "url": pr["html_url"],
         "issues": issues,
-        "labels": sorted(labels),
+        "targets": targets,
+        "deferred": deferred,
+        "labels": [] if deferred else sorted(labels),
         "bounty_ids": sorted(set(bounty_ids)),
         "reviewers": sorted(reviewers),
         "expired_dates": sorted(expired_dates),
@@ -394,7 +503,7 @@ def triage_pr(
 def render(results: list[dict[str, Any]]) -> str:
     lines = [MARKER, "### Submission triage"]
     for result in results:
-        status = "needs attention" if result["issues"] else "looks valid"
+        status = "check deferred" if result.get("deferred") else "needs attention" if result["issues"] else "looks valid"
         lines.append(f"- #{result['number']} {status}: {md_text(result['title'])}")
         for issue in result["issues"][:8]:
             lines.append(f"  - {issue}")
@@ -404,30 +513,33 @@ def render(results: list[dict[str, Any]]) -> str:
 
 
 def dashboard(results: list[dict[str, Any]]) -> str:
-    buckets = [
-        ("Ready Review", lambda r: "ready-review" in r["labels"]),
-        ("Payment Ready", lambda r: "payment-ready" in r["labels"]),
-        ("Waiting Upstream", lambda r: "upstream-unmerged" in r["labels"]),
-        ("Stale", lambda r: "stale-reservation" in r["labels"]),
-        ("Invalid", lambda r: "invalid-submission" in r["labels"]),
-    ]
     lines = [
-        "# Submission Triage",
+        "# Legacy submission tracking",
         "",
-        f"Generated: {dt.datetime.now(dt.UTC).strftime('%Y-%m-%d %H:%M UTC')}",
+        "New claims go to the [target issue](/docs/bounty-submission-guide.md). "
+        "These PRs preserve earlier requests. A merge alone does not confirm an award.",
         "",
+        f"Generated: {dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
+        "",
+        "| Legacy PR | Target issue | Assigned to | Work PR | Checks |",
+        "|---|---|---|---|---|",
     ]
-    for name, predicate in buckets:
-        lines.extend([f"## {name}", ""])
-        matches = [r for r in results if predicate(r)]
-        if not matches:
-            lines.extend(["None.", ""])
-            continue
-        for result in matches:
-            labels = ", ".join(result["labels"]) or "none"
-            lines.append(f"- [#{result['number']}]({result['url']}) {md_text(result['title'])} ({labels})")
-        lines.append("")
-    return "\n".join(lines)
+    for result in results:
+        checks = ", ".join(result["labels"]) or ("check details" if result["issues"] else "passed")
+        if result.get("deferred"):
+            checks = "deferred · retry next run"
+        for target in result.get("targets") or [{}]:
+            issue = f"[{target['status']}]({target['url']})" if target.get("url") else "—"
+            work = "—"
+            if target.get("work"):
+                state = "merged" if target["merged"] else "unmerged"
+                work = f"[{state}]({target['work']})"
+            assignees = md_text(target.get("assignees") or "—")
+            title = md_text(result["title"])
+            lines.append(f"| [#{result['number']}]({result['url']}) {title} | {issue} | {assignees} | {work} | {checks} |")
+    if not results:
+        lines.extend(["", "No open submission PRs."])
+    return "\n".join(lines) + "\n"
 
 
 def ensure_labels(gh: GitHub) -> None:
@@ -442,6 +554,8 @@ def ensure_labels(gh: GitHub) -> None:
 
 
 def apply_labels(gh: GitHub, result: dict[str, Any]) -> None:
+    if result.get("deferred"):
+        return
     current = {item["name"] for item in gh.get_all(f"/repos/{gh.repo}/issues/{result['number']}/labels")}
     managed = set(LABELS)
     wanted = set(result["labels"])
@@ -475,15 +589,18 @@ def request_reviewers_or_tag(gh: GitHub, result: dict[str, Any]) -> None:
 
 
 def should_close_stale(result: dict[str, Any], grace_days: int) -> bool:
-    if "stale-reservation" not in result["labels"]:
+    if result.get("deferred") or "stale-reservation" not in result["labels"]:
         return False
     today = dt.date.today()
     return any((today - expected).days >= grace_days for expected in result["expired_dates"])
 
 
 def should_close_invalid(result: dict[str, Any]) -> bool:
+    if result.get("deferred"):
+        return False
     labels = set(result["labels"])
-    if labels & {"invalid-json", "missing-wallet", "duplicate-bounty"}:
+    # The project decides between overlapping requests, including restored claims.
+    if labels & {"invalid-json", "missing-wallet"}:
         return True
     fatal_bits = (
         "contributor` does not match",
@@ -500,56 +617,50 @@ def close_pr(gh: GitHub, result: dict[str, Any], reason: str) -> None:
     gh.request("PATCH", f"/repos/{gh.repo}/pulls/{result['number']}", {"state": "closed"})
 
 
+def collect_results(gh: GitHub, pr_number: int | None = None) -> list[dict[str, Any]]:
+    """Use the same submission-only population for the dashboard and ops issue."""
+    open_prs = gh.get_all(f"/repos/{gh.repo}/pulls?state=open")
+    files = pr_files_by_number(gh, open_prs)
+    submissions = submission_data_by_pr(gh, open_prs, files)
+    claims = bounty_claims(submissions)
+    prs = select_prs_to_triage(open_prs, submissions, pr_number)
+    if pr_number and not prs:
+        prs = [gh.request("GET", f"/repos/{gh.repo}/pulls/{pr_number}")]
+        files.update(pr_files_by_number(gh, prs))
+        submissions.update(submission_data_by_pr(gh, prs, files))
+    return [triage_pr(gh, pr, submissions[pr["number"]], claims, files[pr["number"]]) for pr in prs]
+
+
 def main() -> int:
     args = parse_args()
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if not token:
         print("GITHUB_TOKEN or GH_TOKEN is required", file=sys.stderr)
         return 2
+    if args.comment and not args.pr:
+        print("--comment requires --pr", file=sys.stderr)
+        return 2
 
     gh = GitHub(args.repo, token)
-    all_open_prs = gh.get_all(f"/repos/{args.repo}/pulls?state=open")
-    files_by_pr = pr_files_by_number(gh, all_open_prs)
-    all_submissions = submission_data_by_pr(gh, all_open_prs, files_by_pr)
-    if args.pr:
-        prs = select_prs_to_triage(all_open_prs, all_submissions, args.pr)
-        if not prs:
-            prs = [gh.request("GET", f"/repos/{args.repo}/pulls/{args.pr}")]
-            all_open_prs.extend(prs)
-            files_by_pr.update(pr_files_by_number(gh, prs))
-            all_submissions.update(submission_data_by_pr(gh, prs, files_by_pr))
-    else:
-        prs = select_prs_to_triage(all_open_prs, all_submissions, None)
-    submissions = {pr["number"]: all_submissions.get(pr["number"], []) for pr in prs}
-    claims = bounty_claims(all_submissions)
-    results = [triage_pr(gh, pr, submissions[pr["number"]], claims, files_by_pr.get(pr["number"], [])) for pr in prs]
+    results = collect_results(gh, args.pr)
     body = render(results)
     print(body)
 
-    if args.apply_labels:
+    actionable = [r for r in results if not r["deferred"] and r["state"] == "open" and not args.dry_run]
+    if args.apply_labels and actionable:
         ensure_labels(gh)
-        for result in results:
+        for result in actionable:
             apply_labels(gh, result)
 
-    if args.comment:
-        if not args.pr:
-            print("--comment requires --pr", file=sys.stderr)
-            return 2
-        upsert_comment(gh, args.pr, body)
-
-    if args.request_reviewer:
-        for result in results:
+    for result in actionable:
+        if args.comment:
+            upsert_comment(gh, result["number"], body)
+        if args.request_reviewer:
             request_reviewers_or_tag(gh, result)
-
-    if args.close_stale:
-        for result in results:
-            if should_close_stale(result, args.stale_grace_days):
-                close_pr(gh, result, "stale reservation exceeded grace period")
-
-    if args.close_invalid:
-        for result in results:
-            if should_close_invalid(result):
-                close_pr(gh, result, "submission has blocking validation failures")
+        if args.close_stale and should_close_stale(result, args.stale_grace_days):
+            close_pr(gh, result, "stale reservation exceeded grace period")
+        elif args.close_invalid and should_close_invalid(result):
+            close_pr(gh, result, "submission has blocking validation failures")
 
     if args.write_dashboard:
         with open(args.write_dashboard, "w", encoding="utf-8") as handle:

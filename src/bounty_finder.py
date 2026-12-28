@@ -39,7 +39,7 @@ from src.generators.main import (
     generate_featured_bounties_file,
     generate_bounty_discovery_files,
     update_readme_badges,
-    update_ongoing_programs_table,
+    generate_proposals_file,
     generate_high_value_bounties_file,
     # Import moved functions needed for badge update
     find_high_value_bounties,
@@ -81,19 +81,10 @@ def main():
     logger.info(f"Processing {len(repos_to_query)} repositories")
     processor.process_repositories(repos_to_query)
     
-    # Load and add extra bounties from extra_bounties.json
-    logger.info("Loading extra bounties")
-    extra_bounties = config.load_extra_bounties()
-    if extra_bounties:
-        logger.info(f"Adding {len(extra_bounties)} extra bounties")
-        processor.add_extra_bounties(extra_bounties)
-    
     # Get processed data
     bounty_data = processor.get_bounty_data()
     project_totals = processor.get_project_totals()
     total_bounties, total_value = processor.get_total_stats()
-    
-    # No need to group data here anymore, generators handle it
     
     # Generate output files
     logger.info("Generating output files")
@@ -127,7 +118,8 @@ def main():
         bounty_data, # Pass bounty_data now
         conversion_rates,
         total_bounties,
-        bounties_dir
+        bounties_dir,
+        fallback_currencies=currency_client.fallback_currencies,
     )
 
     # Generate main file
@@ -138,12 +130,7 @@ def main():
         bounties_dir
     )
 
-    # Update ongoing programs table
-    update_ongoing_programs_table(
-        bounty_data,
-        conversion_rates,
-        bounties_dir
-    )
+    generate_proposals_file(processor.proposals, bounties_dir)
 
     # Generate summary file
     generate_summary_file(

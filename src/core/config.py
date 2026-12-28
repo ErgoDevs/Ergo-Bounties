@@ -6,7 +6,6 @@ This module handles configuration loading and management for the bounty finder a
 It provides access to:
 - GitHub API tokens
 - Tracked repositories and organizations
-- Extra manually-added bounties
 - Constants and settings
 
 The configuration is loaded from files in the bounties directory and environment variables.
@@ -16,7 +15,6 @@ import os
 import json
 import logging
 from pathlib import Path
-from datetime import datetime
 from typing import Dict, List, Any, Optional, Union
 
 from dotenv import load_dotenv
@@ -134,26 +132,6 @@ class BountyConfig:
             List of organization objects with 'org' key
         """
         return self._load_json_config('tracked_orgs.json')
-
-    def load_extra_bounties(self) -> List[Dict[str, Any]]:
-        """
-        Load manually added bounties from extra_bounties.json file.
-        
-        Returns:
-            List of bounty objects with all required fields, including updated timestamps.
-        """
-        extra_bounties = self._load_json_config('extra_bounties.json')
-
-        # Update timestamp for each bounty to ensure it's current
-        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        for bounty in extra_bounties:
-            if 'timestamp' not in bounty or not bounty['timestamp']:
-                bounty['timestamp'] = timestamp
-
-        return extra_bounties
-
-    # Removed get_currency_file_name (moved to utils.common)
-    # Removed get_currency_display_name (moved to utils.common)
 
     def is_valid(self) -> bool:
         """

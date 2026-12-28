@@ -12,10 +12,8 @@ These utility functions are designed to be reusable components that help with
 common tasks across the application.
 """
 
-import os
 import json
 import logging
-import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, Any, Union, Optional, List
@@ -38,42 +36,6 @@ CURRENCY_DISPLAY_NAMES = CONSTANTS.get("currency_display_names", {})
 # --- End Load Constants ---
 
 
-def get_repo_name_from_input(repo_input: str) -> str:
-    """
-    Extracts the repository name, handling potential full URLs.
-    Removes 'http(s)://' and any trailing '/tree/...'.
-
-    Args:
-        repo_input: The repository name or full URL.
-
-    Returns:
-        The extracted repository name.
-    """
-    if repo_input.startswith('http://') or repo_input.startswith('https://'):
-        # Remove protocol and split by '/'
-        path_parts = repo_input.replace('https://', '').replace('http://', '').rstrip('/').split('/')
-        # Find 'tree' index if it exists
-        tree_index = -1
-        try:
-            tree_index = path_parts.index('tree')
-        except ValueError:
-            pass # 'tree' not found
-
-        # Get the part before 'tree' or the last part
-        if tree_index > 0:
-            # Typically owner/repo, so index before 'tree' should be repo name
-            # Ensure we don't go out of bounds if URL is malformed
-             if tree_index -1 < len(path_parts):
-                 return path_parts[tree_index - 1]
-        elif path_parts:
-             # Return last part, assuming it's the repo name in owner/repo format
-             return path_parts[-1]
-        # Fallback if parsing fails unexpectedly
-        logger.warning(f"Could not reliably parse repo name from URL: {repo_input}")
-        return repo_input # Return original input as fallback
-    # If it doesn't start with http, assume it's already the name
-    return repo_input
-
 def ensure_directory(directory: Union[str, Path]) -> None:
     """
     Ensure a directory exists, creating it if necessary.
@@ -89,71 +51,6 @@ def ensure_directory(directory: Union[str, Path]) -> None:
         logger.error(f"Error creating directory {directory}: {e}")
         raise
 
-def create_claim_url(
-    owner: str,
-    repo_name: str,
-    issue_number: int,
-    title: str,
-    url: str,
-    currency: str,
-    amount: str,
-    creator: str
-) -> str:
-    """
-    Create a URL for claiming a bounty through a GitHub PR.
-
-    Args:
-        owner: Repository owner
-        repo_name: Repository name (can be a full URL)
-        issue_number: Issue number
-        title: Issue title
-        url: Issue URL
-        currency: Bounty currency
-        amount: Bounty amount
-        creator: Issue creator
-
-    Returns:
-        URL that opens a GitHub PR with pre-filled template
-    """
-    # Use helper to get clean repo name for filename
-    repo_name_simple = get_repo_name_from_input(repo_name)
-
-    logger.debug(f"Creating claim URL for {owner}/{repo_name_simple}#{issue_number}")
-
-    # Create JSON template using json.dumps to properly escape special characters
-    template_data = {
-        "contributor": "YOUR_GITHUB_USERNAME",
-        "wallet_address": "YOUR_WALLET_ADDRESS",
-        "contact_method": "YOUR_CONTACT_INFO",
-        "work_link": "",
-        "work_title": title,
-        "bounty_id": f"{owner}/{repo_name}#{issue_number}", # Keep original repo_name here for ID consistency? Or simple? Let's keep original for now.
-        "original_issue_link": url,
-        "payment_currency": currency,
-        "bounty_value": 0 if amount in ["Not specified", "Ongoing"] else float(amount) if amount.replace('.', '', 1).isdigit() else 0,
-        "status": "in-progress",
-        "submission_date": "",
-        "expected_completion": "YYYY-MM-DD",
-        "description": "I am working on this bounty",
-        "review_notes": "",
-        "payment_tx_id": "",
-        "payment_date": ""
-    }
-
-    # Convert to JSON and URL encode
-    json_content = json.dumps(template_data, indent=2)
-    encoded_json = urllib.parse.quote(json_content)
-
-    # Create the claim URL
-    claim_url = (
-        f"https://github.com/ErgoDevs/Ergo-Bounties/new/main"
-        f"?filename=submissions/{owner.lower()}-{repo_name_simple.lower()}-{issue_number}.json" # Use simple name for filename
-        f"&value={encoded_json}"
-        f"&message=Claim%20Bounty%20{owner}/{repo_name_simple}%23{issue_number}" # Use simple name in message too
-        f"&description=I%20want%20to%20claim%20this%20bounty%20posted%20by%20{creator}.%0A%0ABounty:%20{urllib.parse.quote(title)}"
-    )
-
-    return claim_url
 
 def get_current_timestamp() -> str:
     """
@@ -210,6 +107,7 @@ def format_navigation_badges(
     badges.append(f"[![By Language](https://img.shields.io/badge/By%20Language-{languages_count}-green)]({relative_path}summary.md#languages)")
     badges.append(f"[![By Currency](https://img.shields.io/badge/By%20Currency-{currencies_count}-yellow)]({relative_path}summary.md#currencies)")
     badges.append(f"[![By Organization](https://img.shields.io/badge/By%20Organization-{orgs_count}-orange)]({relative_path}summary.md#projects)")
+    badges.append(f"[![Unassigned](https://img.shields.io/badge/Unassigned-Check%20first-teal)]({relative_path}unassigned.md)")
     badges.append(f"[![New](https://img.shields.io/badge/New-Recent-blueviolet)]({relative_path}new-bounties.md)")
     badges.append(f"[![Active](https://img.shields.io/badge/Recently%20Active-Updated-success)]({relative_path}recently-active.md)")
     badges.append(f"[![Starter](https://img.shields.io/badge/Starter-Friendly-brightgreen)]({relative_path}starter-bounties.md)")
@@ -235,7 +133,7 @@ def add_footer_buttons(relative_path: str = "") -> str:
 <div align="center">
   <p>
     <a href="{relative_path}../docs/donate.md"><img src="https://img.shields.io/badge/❤️%20Donate-F44336" alt="Donate"></a>
-    <a href="{relative_path}../docs/bounty-submission-guide.md#reserving-a-bounty"><img src="https://img.shields.io/badge/🔒%20How%20To%20Claim-4CAF50" alt="Claim a Bounty"></a>
+    <a href="{relative_path}../docs/bounty-submission-guide.md"><img src="https://img.shields.io/badge/🔒%20How%20To%20Claim-4CAF50" alt="Claim a Bounty"></a>
   </p>
 </div>
 """

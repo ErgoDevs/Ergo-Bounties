@@ -23,7 +23,6 @@ from .main import (
     generate_main_file,
     generate_summary_file,
     generate_featured_bounties_file,
-    update_ongoing_programs_table,
     generate_high_value_bounties_file,
     update_readme_badges
 )

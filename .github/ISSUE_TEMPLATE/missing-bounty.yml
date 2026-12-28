@@ -1,32 +1,22 @@
-name: Report missing bounty
-description: Ask bot/maintainers to track a missing bounty.
-title: "[Missing bounty] "
-labels: ["missing-bounty"]
+name: Report a directory bug
+description: Report a missing or incorrect listing, a broken link or an automation bug.
+title: "[Directory] "
 body:
+  - type: markdown
+    attributes:
+      value: |
+        For claims, eligibility, review or payment, contact the project that posted the bounty.
+        Please leave wallets and private contact details out of bug reports.
   - type: input
     id: url
     attributes:
-      label: Bounty issue URL
-      description: GitHub issue URL.
+      label: Target issue or affected directory page
+      description: For a missing bounty, link the open, labelled issue after the next daily refresh.
     validations:
       required: true
-  - type: input
-    id: repo
-    attributes:
-      label: Repository
-      description: owner/repo
-    validations:
-      required: true
-  - type: input
-    id: value
-    attributes:
-      label: Value
-      description: Amount and currency if known.
-    validations:
-      required: false
   - type: textarea
-    id: notes
+    id: details
     attributes:
-      label: Notes
+      label: What happened and what did you expect?
     validations:
-      required: false
+      required: true

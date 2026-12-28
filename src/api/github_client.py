@@ -13,7 +13,10 @@ Primary interactions:
 """
 
 import logging
-from typing import List, Dict, Any, Optional, Tuple
+import re
+from typing import List, Dict, Any, Optional
+
+from requests import RequestException
 
 from src.api.base_client import BaseClient
 
@@ -64,17 +67,10 @@ class GitHubClient(BaseClient):
 
         while current_url:
             data, links = self._make_json_request(current_url)
-            if data is None: # Check for None explicitly, as empty list is valid
-                logger.warning(f"Request failed or returned no data for {current_url}")
-                break # Stop pagination if request fails
-
-            # Ensure data is a list before extending
-            if isinstance(data, list):
-                all_items.extend(data)
-                logger.debug(f"Page {page_num}: Fetched {len(data)} {item_type}, total: {len(all_items)}")
-            else:
-                 logger.error(f"Expected a list but got {type(data)} for {current_url}")
-                 break # Stop if the data format is unexpected
+            if not isinstance(data, list):
+                raise RequestException(f"Incomplete {item_type} response at {current_url}")
+            all_items.extend(data)
+            logger.debug("Page %d: Fetched %d %s", page_num, len(data), item_type)
 
             # Get the URL for the next page
             current_url = links.get("next", {}).get("url") if links else None
@@ -140,3 +136,34 @@ class GitHubClient(BaseClient):
         """
         initial_url = f"/repos/{owner}/{repo}/issues?state={state}&per_page=100"
         return self._fetch_paginated_data(initial_url, item_type=f"{state} issues")
+
+    def get_issue_pr_references(
+        self, owner: str, repo: str, number: int
+    ) -> Optional[Dict[str, List[int]]]:
+        """Read exact, same-repository cross-references, without a search per PR.
+
+        None means the timeline could not be checked. An empty result means we
+        checked every page and found no open or merged PR references.
+        """
+        path = f"/repos/{owner}/{repo}/issues/{number}/timeline?per_page=100"
+        prefix = re.escape(f"https://github.com/{owner}/{repo}/pull/")
+        references = {"open": set(), "merged": set()}
+        try:
+            events = self._fetch_paginated_data(path, item_type="timeline events")
+        except RequestException:
+            logger.warning("PR references unavailable for %s/%s#%s", owner, repo, number)
+            return None
+        for event in events:
+            if event.get("event") != "cross-referenced":
+                continue
+            source = (event.get("source") or {}).get("issue") or {}
+            pr = source.get("pull_request") or {}
+            match = re.fullmatch(prefix + r"([1-9]\d*)", pr.get("html_url") or "", re.I)
+            if not match:
+                continue
+            pr_number = int(match.group(1))
+            if pr.get("merged_at"):
+                references["merged"].add(pr_number)
+            elif source.get("state") == "open":
+                references["open"].add(pr_number)
+        return {state: sorted(numbers) for state, numbers in references.items()}

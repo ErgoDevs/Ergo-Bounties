@@ -17,7 +17,6 @@ from src.generators.main import (
     generate_summary_file,
     generate_featured_bounties_file,
     update_readme_badges,
-    update_ongoing_programs_table,
     generate_high_value_bounties_file,
     # Import moved functions for testing
     group_by_language,

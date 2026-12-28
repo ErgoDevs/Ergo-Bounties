@@ -56,6 +56,20 @@ def test_fetch_spectrum_rates_prefers_highest_volume_sigusd_market(monkeypatch):
     assert client.rates["RSN"] == 5.0
 
 
+def test_missing_prices_are_explicit_and_rechecked_next_run(monkeypatch):
+    client = CurrencyClient()
+    monkeypatch.setattr(client.session, "get", lambda *a, **kw: MockResponse(530, None))
+    rates = client.get_all_rates()
+    assert client.fallback_currencies == {"SigUSD", "BENE", "RSN", "GORT", "gGOLD"}
+    assert rates["SigUSD"] == rates["BENE"] == 0.819389
+
+    markets = [{"baseSymbol": "ERG", "quoteSymbol": "SigUSD", "lastPrice": "2"}]
+    monkeypatch.setattr(client.session, "get", lambda *a, **kw: MockResponse(200, markets))
+    rates = client.get_all_rates()
+    assert rates["SigUSD"] == rates["BENE"] == 2
+    assert client.fallback_currencies == {"RSN", "GORT", "gGOLD"}
+
+
 def test_fetch_gold_price_reads_oracle_register(monkeypatch):
     client = CurrencyClient()
     oracle_payload = {

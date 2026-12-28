@@ -1,20 +1,11 @@
-## Type
+<!-- Bounty claims and work PRs belong in the target project. See docs/bounty-submission-guide.md. -->
 
-- [ ] Bounty submission or reservation
-- [ ] Automation/code change
-- [ ] Generated data update
-- [ ] Documentation
+## Directory change
 
-## Submission Checklist
+Describe the change to discovery, automation or documentation.
 
-- [ ] One `submissions/*.json` file changed
-- [ ] `contributor` matches PR author
-- [ ] `wallet_address` is real, not placeholder
-- [ ] `status` is one of `in-progress`, `awaiting-review`, `reviewed`, `paid`
-- [ ] Completed claims use a GitHub PR URL in `work_link`
-- [ ] Completed claims link merged upstream work
-- [ ] Paid claims include `payment_tx_id` and `payment_date`
+## Verification
 
-## Notes
-
-Triage bot will label, comment, request review, and close invalid or stale submissions automatically.
+- [ ] Ran `./test.sh` or explained which checks apply.
+- [ ] Regenerated affected listings from their source inputs.
+- [ ] Checked that claim links point to the target project's issue.

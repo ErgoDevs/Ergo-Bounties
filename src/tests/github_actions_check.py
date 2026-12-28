@@ -11,8 +11,6 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 def test_required_workflows_exist() -> bool:
     required = {
         "update-bounties.yml",
-        "update-on-merge.yml",
-        "update-payment-status.yml",
         "triage-submission-prs.yml",
         "ops-status.yml",
     }
@@ -25,7 +23,7 @@ def test_required_workflows_exist() -> bool:
 
 
 def test_removed_workflows_stay_removed() -> bool:
-    removed = {"tag-author.yml", "validate-submission-status.yml"}
+    removed = {"tag-author.yml", "validate-submission-status.yml", "update-on-merge.yml", "update-payment-status.yml"}
     existing = {path.name for path in WORKFLOWS.glob("*.yml")}
     unexpected = sorted(removed & existing)
     if unexpected:
@@ -36,7 +34,11 @@ def test_removed_workflows_stay_removed() -> bool:
 
 def test_no_known_bad_workflow_refs() -> bool:
     text = "\n".join(path.read_text(encoding="utf-8") for path in WORKFLOWS.glob("*.yml"))
-    bad = ["tj-actions/changed-files", "PAT_TOKEN", "continue-on-error: true"]
+    bad = [
+        "tj-actions/changed-files", "PAT_TOKEN", "continue-on-error: true",
+        "--close-invalid", "--close-stale", "--request-reviewer", "--apply-labels",
+        "pull_request_target:", "pull-requests: write",
+    ]
     found = [item for item in bad if item in text]
     if found:
         print(f"Unsafe workflow references found: {', '.join(found)}")
@@ -48,7 +50,7 @@ def test_workflow_script_paths_exist() -> bool:
     paths = [
         ROOT / "src" / "bounty_finder.py",
         ROOT / "src" / "tests" / "run_bounty_check.py",
-        ROOT / "src" / "generators" / "payment_status_generator.py",
+        ROOT / "src" / "target_issue.py",
         ROOT / "scripts" / "triage_submission_prs.py",
         ROOT / "scripts" / "update_ops_issue.py",
     ]

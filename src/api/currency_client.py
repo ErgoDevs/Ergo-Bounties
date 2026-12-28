@@ -45,6 +45,7 @@ class CurrencyClient(BaseClient):
         """
         super().__init__(timeout=timeout)
         self.rates = {}
+        self.fallback_currencies = set()
 
     def get_all_rates(self) -> Dict[str, float]:
         """
@@ -53,34 +54,18 @@ class CurrencyClient(BaseClient):
         Returns:
             Dictionary mapping currency codes to their ERG exchange rate
         """
-        # Clear existing rates
         self.rates = {}
-
-        # Set initial default rates in case API calls fail
-        self.rates["SigUSD"] = 0.819389
-        self.rates["GORT"] = 12.76516
-        self.rates["RSN"] = 18.563417
-        self.rates["BENE"] = 0.819389
-
-        # Get crypto token rates from Spectrum
         self._fetch_spectrum_rates()
-
-        # Set BENE rate (equivalent to $1 worth of ERG)
-        if "SigUSD" in self.rates:
-            self.rates["BENE"] = self.rates["SigUSD"]
-            logger.info(
-                f"Setting BENE rate to {self.rates['BENE']} (equivalent to $1 worth of ERG)"
-            )
-        else:
-            logger.warning("SigUSD rate not available, using default for BENE")
-
-        # Get gold price from oracle pool
         self._fetch_gold_price()
 
-        # Set default gold price if fetching failed
-        if "gGOLD" not in self.rates:
-            self.rates["gGOLD"] = 84.032555
-            logger.warning("Gold price not available from oracle, using default rate")
+        # Preserve existing estimates, but identify each rate that was not fetched.
+        defaults = {"SigUSD": 0.819389, "GORT": 12.76516, "RSN": 18.563417, "gGOLD": 84.032555}
+        self.fallback_currencies = defaults.keys() - self.rates.keys()
+        for currency in self.fallback_currencies:
+            self.rates[currency] = defaults[currency]
+        self.rates["BENE"] = self.rates["SigUSD"]
+        if "SigUSD" in self.fallback_currencies:
+            self.fallback_currencies.add("BENE")
 
         logger.info(f"Conversion rates: {self.rates}")
         return self.rates

@@ -1,5 +1,5 @@
 # Payment Queue
 
-Reviewed submissions waiting for payment.
+Historical queue only. [Target projects](/docs/bounty-submission-guide.md) now handle payment decisions.
 
 No submissions waiting for payment.

@@ -1,6 +1,6 @@
 # Bounty Payment Status
 
-This page summarizes the status of active bounty submissions (In Progress, Awaiting Review, Reviewed).
+Historical snapshot of earlier submission files. See [legacy PR tracking](triage.md) or [ask the target project](/docs/bounty-submission-guide.md) for current status.
 
 ## Awaiting-Review
 

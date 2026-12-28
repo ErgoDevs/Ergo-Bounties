@@ -26,7 +26,6 @@ import json # Added json import for CONSTANTS loading
 from ..utils.common import (
     ensure_directory,
     get_current_timestamp,
-    create_claim_url,
     get_currency_filename,
     get_currency_display_name,
     escape_markdown_link_text,
@@ -36,9 +35,9 @@ from ..utils.markdown import (
     generate_navigation_section,
     # generate_filter_section, # Not used currently
     generate_standard_bounty_table,
-    generate_ongoing_programs_table,
+    upstream_status,
+    target_issue_url,
     update_readme_badges,
-    update_partially_generated_file,
     wrap_with_guardrails,
     add_footer_buttons,
     # format_currency_filename, # Removed, use get_currency_filename
@@ -534,7 +533,7 @@ def generate_currency_files(
             rate = conversion_rates[currency]
             no_rate_inversion = CONSTANTS.get("no_rate_inversion", [])
             display_rate = 1.0 / rate if currency not in no_rate_inversion and rate > 0 else rate
-            content += f"## Current {display_name} Rate\n\n1 {currency} = {display_rate:.6f} ERG\n\n"
+            content += f"## Estimated {display_name} rate\n\n1 {currency} ≈ {display_rate:.6f} ERG · [Source](../currency_prices.md)\n\n"
 
         content += f"## {display_name} Bounties\n\n"
         # Currency pages show all columns (defaults are True)
@@ -591,10 +590,11 @@ def generate_currency_files(
 
 
 def generate_price_table(
-    bounty_data: List[Dict[str, Any]], # Added bounty_data
+    bounty_data: List[Dict[str, Any]],
     conversion_rates: Dict[str, float],
     total_bounties: int,
-    bounties_dir: str
+    bounties_dir: str,
+    fallback_currencies: set[str] | None = None,
 ) -> None:
     """
     Generate a currency price table markdown file.
@@ -634,17 +634,21 @@ def generate_price_table(
     currency_notes = CONSTANTS.get("currency_notes", {})
 
     # Write price table
-    content += "## Current Prices\n\n"
+    content += "## Conversion estimates\n\n"
+    if fallback_currencies:
+        names = ", ".join(sorted(fallback_currencies))
+        content += f"**Fallback rates used for {names}.** Live data was unavailable for these estimates.\n\n"
     content += "| Currency | ERG Equivalent | Notes |\n"
     content += "|----------|----------------|-------|\n"
 
-    # Add rows for each currency with known conversion rates
+    listed_files = {get_currency_filename(currency) for currency in currencies_dict}
     for currency, rate in sorted(conversion_rates.items()):
         # Get notes
         notes = currency_notes.get(currency, "")
 
         # Create currency link using display name
-        currency_link = format_currency_link(currency)
+        currency_link = (format_currency_link(currency) if get_currency_filename(currency) in listed_files
+                         else get_currency_display_name(currency))
 
         # Get list of currencies that don't need rate inversion from constants
         no_rate_inversion = CONSTANTS.get("no_rate_inversion", [])
@@ -656,34 +660,14 @@ def generate_price_table(
 
         content += f"| {currency_link} | {display_rate:.6f} | {notes} |\n"
 
-    content += "\n*Note: These prices are used to calculate ERG equivalents for bounties paid in different currencies.*\n"
-
-    # Add section explaining how prices are retrieved
-    content += "\n## How Prices are Retrieved\n\n"
-    content += "The currency prices are retrieved using different APIs:\n\n"
-
-    # SigUSD, GORT, RSN
-    content += "### Spectrum API\n\n"
-    content += "SigUSD, GORT, and RSN prices are retrieved from the [Spectrum.fi](https://spectrum.fi/) API:\n\n"
-    content += "```\n"
-    content += "GET https://api.spectrum.fi/v1/price-tracking/markets\n"
-    content += "```\n\n"
-    content += "The API returns market data for various trading pairs. We filter this data to find specific currency pairs:\n\n"
-    content += "- For SigUSD: We look for markets where `quoteSymbol=SigUSD` and `baseSymbol=ERG`\n"
-    content += "- For GORT: We look for markets where `quoteSymbol=GORT` and `baseSymbol=ERG`\n"
-    content += "- For RSN: We look for markets where `quoteSymbol=RSN` and `baseSymbol=ERG`\n\n"
-
-    # BENE
-    content += "### BENE\n\n"
-    content += "BENE price is set to be equivalent to SigUSD (which is pegged to USD), making 1 BENE equal to $1 worth of ERG.\n\n"
-
-    # g GOLD
-    content += "### Gold Price from Oracle Pool\n\n"
-    content += "The price of gold (g GOLD) is retrieved from the XAU/ERG oracle pool using the Ergo Explorer API:\n\n"
-    content += "```\n"
-    content += "GET https://api.ergoplatform.com/api/v1/boxes/unspent/byTokenId/3c45f29a5165b030fdb5eaf5d81f8108f9d8f507b31487dd51f4ae08fe07cf4a\n"
-    content += "```\n\n"
-    content += "This queries for unspent boxes containing the oracle pool NFT. The price is extracted from the R4 register of the latest box.\n\n"
+    content += "\n## Sources\n\n"
+    content += (
+        "The directory uses the [Spectrum market feed](https://api.spectrum.fi/v1/price-tracking/markets) "
+        "for SigUSD, GORT and RSN. The BENE estimate follows SigUSD. "
+        "The gold estimate uses the XAU/ERG oracle pool's R4 register via "
+        "[Ergo Explorer](https://api.ergoplatform.com/api/v1).\n\n"
+        "These estimates help compare listings. Confirm the reward with the target project's maintainer."
+    )
 
     # Add footer with action buttons
     content += add_footer_buttons()
@@ -743,25 +727,19 @@ def generate_high_value_bounties_file(
     )
     content += f"## {page_title.lstrip('# ')}\n\n" # Use title for H2
     # Custom table for high-value bounties
-    content += "| Bounty | Organization | Value | Currency | Primary Language | Reserve |\n"
+    content += "| Bounty | Organization | Value | Currency | Primary Language | Target issue |\n"
     content += "|--------|--------------|-------|----------|------------------|--------|\n"
     for bounty in high_value_bounties:
         owner = bounty["owner"]
-        repo_name = bounty["repo"]
-        title = bounty["title"]
-        url = bounty["url"]
+        title = escape_markdown_link_text(bounty["title"])
+        url = target_issue_url(bounty)
         currency = bounty["currency"]
         primary_lang = bounty["primary_lang"]
-        issue_number = bounty["issue_number"]
-        creator = bounty["creator"]
-        amount = bounty["amount"]
         erg_value = bounty["value"]
-        claim_url = create_claim_url(owner, repo_name, issue_number, title, url, currency, amount, creator)
         org_link = format_organization_link(owner)
         primary_lang_link = format_language_link(primary_lang)
         currency_link = format_currency_link(currency)
-        reserve_button = "Reserved" if bounty.get("status") == "In Progress" else f"[<kbd>Reserve</kbd>]({claim_url})"
-        content += f"| [{title}]({url}) | {org_link} | {erg_value:.2f} ERG | {currency_link} | {primary_lang_link} | {reserve_button} |\n"
+        content += f"| [{title}]({url}) | {org_link} | {erg_value:.2f} ERG | {currency_link} | {primary_lang_link} | {upstream_status(bounty)} |\n"
 
     content += add_footer_buttons()
 
@@ -812,11 +790,11 @@ def generate_main_file(
         "" # Relative path from data/
     )
 
-    ongoing_programs = [b for b in bounty_data if b["amount"] == "Ongoing"]
-    if ongoing_programs:
-        content += "## Ongoing Reward Programs\n\n"
-        content += "The Ergo ecosystem offers ongoing reward programs to encourage continuous contributions in key areas.\n\n"
-        content += "**[View Ongoing Programs →](/docs/ongoing-programs.md)**\n\n"
+    content += ("[Ask to claim on the target issue](/docs/bounty-submission-guide.md). "
+                "The project maintainer decides who takes the work and whether it qualifies for payment. "
+                "A merged PR can be a partial fix. [Check these references](possibly-resolved.md) before starting.\n\n"
+                "[Unassigned issues](unassigned.md) · "
+                "[Proposals awaiting a bounty label](proposals.md)\n\n")
 
     content += "## All Bounties\n\n"
     # Main page shows all columns (defaults are True)
@@ -857,7 +835,11 @@ def generate_bounty_discovery_files(
     beginner = find_beginner_friendly_bounties(bounty_data)
     stale = [b for b in bounty_data if age_days(b) >= 180 and b.get("status", "").lower() == "open"]
 
+    unassigned = [b for b in bounty_data if b["status"] == "open"]
+    flagged = [b for b in bounty_data if (b.get("pr_references") or {}).get("merged")]
     views = [
+        ("unassigned.md", "# Unassigned Bounties", unassigned, "value"),
+        ("possibly-resolved.md", "# Possibly Resolved Bounties", flagged, "value"),
         ("new-bounties.md", "# New Bounties", bounty_data, "new"),
         ("recently-active.md", "# Recently Active Bounties", bounty_data, "updated"),
         ("stale-bounties.md", "# Stale Bounties", stale, "old"),
@@ -873,7 +855,11 @@ def generate_bounty_discovery_files(
             conversion_rates=conversion_rates,
             total_bounties=total_bounties,
             nav_relative_path="",
-            sort_by=sort_by
+            sort_by=sort_by,
+            extra_content={
+                "unassigned.md": "Ask the project maintainer before starting. Other contributors may have submitted work.",
+                "possibly-resolved.md": "Merged PRs reference these open issues. Check the remaining scope with the project maintainer.",
+            }.get(filename, ""),
         )
 
 
@@ -941,15 +927,14 @@ def generate_summary_file(
     # Add currency breakdown
     content += "## Currencies\n\n"
 
-    content += "Open bounties are updated daily with values shown in ERG equivalent. Some bounties may be paid in other tokens as noted in the \"Paid in\" column of the bounty listings.\n"
+    content += "Totals include assigned issues and possible partial fixes. ERG equivalents are estimates and can use fallback rates.\n"
 
-    content += f"\n[View current currency prices →](/{bounties_dir}/currency_prices.md)\n"
+    content += f"\n[View rates and sources →](/{bounties_dir}/currency_prices.md)\n\n"
 
     content += "| Currency | Count | Total Value (ERG) |\n"
     content += "|----------|-------|------------------|\n"
 
-    # Write currency rows (top 5 by value)
-    for currency, totals in sorted(currency_totals.items(), key=lambda x: x[1]["value"], reverse=True)[:5]:
+    for currency, totals in sorted(currency_totals.items(), key=lambda x: x[1]["value"], reverse=True):
         # Format the currency name for the file link
         currency_file_name = get_currency_filename(currency) # Use renamed util function
 
@@ -960,20 +945,23 @@ def generate_summary_file(
 
         content += f"| {currency_link} | {totals['count']} | {totals['value']:.2f} |\n"
 
-    content += f"\n[View all currencies →](/{bounties_dir}/by_currency/)\n\n"
+    if bounty_data:
+        content += f"\n[View all currencies →](/{bounties_dir}/by_currency/)\n\n"
+    else:
+        content += "\n"
 
     # Add language breakdown
     content += "## Languages\n\n"
     content += "| Language | Count | Percentage |\n"
     content += "|----------|-------|------------|\n"
 
-    # Write language rows (top 5 by count)
-    for lang, lang_bounties in sorted(languages.items(), key=lambda x: len(x[1]), reverse=True)[:5]:
+    for lang, lang_bounties in sorted(languages.items(), key=lambda x: len(x[1]), reverse=True):
         count = len(lang_bounties)
         percentage = (count / total_bounties) * 100 if total_bounties > 0 else 0
         content += f"| [{lang}](/{bounties_dir}/by_language/{lang.lower()}.md) | {count} | {percentage:.1f}% |\n"
 
-    content += f"\n[View all languages →](/{bounties_dir}/by_language/)\n\n"
+    if languages:
+        content += f"\n[View all languages →](/{bounties_dir}/by_language/)\n\n"
 
 
 
@@ -997,129 +985,24 @@ def generate_summary_file(
     update_readme_badges(total_bounties, total_value, len(high_value_bounties), languages)
 
 
-def update_ongoing_programs_table(
-    bounty_data: List[Dict[str, Any]],
-    conversion_rates: Dict[str, float],
-    bounties_dir: str # This argument seems unused here, consider removing
-) -> None:
-    """
-    Update the tables in the ongoing programs markdown file using guardrails.
+def generate_proposals_file(proposals: List[Dict[str, Any]], bounties_dir: str) -> None:
+    """Keep proposals out of all advertised reward counts and values."""
+    content = (
+        "These requests have no bounty label. The project maintainer decides whether to offer a reward. "
+        "Amounts in issue titles are requests.\n\n"
+        "[How to propose work](/docs/bounty-submission-guide.md) · [Listed bounties](all.md)\n\n"
+    )
+    for item in sorted(proposals, key=lambda issue: issue["html_url"].lower()):
+        title = escape_markdown_link_text(item["title"])
+        url = item["html_url"]
+        project = url.split("/issues/")[0].removeprefix("https://github.com/")
+        content += f"- [{project}#{item['number']}]({url}) {title}\n"
+    if not proposals:
+        content += "No open proposals found.\n"
+    (Path(bounties_dir) / "proposals.md").write_text(
+        wrap_with_guardrails(content, "# Bounty proposals"), encoding="utf-8"
+    )
 
-    Args:
-        bounty_data: List of bounty data
-        conversion_rates: Dictionary of conversion rates
-        bounties_dir: Bounties directory (unused)
-    """
-    logger.info("Updating ongoing programs tables with guardrails")
-
-    # Filter for ongoing programs (amount == "Ongoing")
-    ongoing_programs = [b for b in bounty_data if b["amount"] == "Ongoing"]
-
-    if ongoing_programs:
-        # Generate the ongoing programs table content
-        ongoing_table_content = generate_ongoing_programs_table(ongoing_programs, link_prefix="/data/")
-
-        # Update the table between guardrails
-        try:
-            # Read the file
-            with open('docs/ongoing-programs.md', 'r', encoding='utf-8') as f:
-                content = f.read()
-
-            # Find the ongoing programs table section
-            start_marker = "<!-- BEGIN_ONGOING_PROGRAMS_TABLE -->"
-            end_marker = "<!-- END_ONGOING_PROGRAMS_TABLE -->"
-
-            start_pos = content.find(start_marker)
-            end_pos = content.find(end_marker)
-
-            if start_pos != -1 and end_pos != -1:
-                # Replace the content between the markers
-                pre_content = content[:start_pos + len(start_marker)]
-                post_content = content[end_pos:]
-
-                # Construct the new content
-                new_content = pre_content + "\n" + ongoing_table_content + "\n" + post_content
-
-                # Write the updated content back to the file
-                with open('docs/ongoing-programs.md', 'w', encoding='utf-8') as f:
-                    f.write(new_content)
-
-                logger.info("Successfully updated ongoing programs table with guardrails")
-            else:
-                logger.error("Could not find ongoing programs table markers in ongoing-programs.md")
-        except Exception as e:
-            logger.error(f"Error updating ongoing programs table: {e}")
-    else:
-        logger.info("No ongoing programs found, skipping ongoing table update")
-
-    # Filter for extra bounties from src/config/extra_bounties.json (only those with "bounty" label)
-    # The assumption is that bounties from extra_bounties.json will have distinctive characteristics
-    extra_bounties = []
-
-    # import json # Already imported at top level
-
-    # extra_bounties = [] # Already initialized
-
-    # Load extra bounties data from JSON file
-    try:
-        with open("src/config/extra_bounties.json", "r", encoding="utf-8") as f:
-            extra_bounties_data = json.load(f)
-    except FileNotFoundError:
-        logger.error("Could not find extra_bounties.json")
-        extra_bounties_data = []
-
-    # Filter for extra bounties by comparing against loaded JSON data
-    for bounty in bounty_data:
-        for extra_bounty in extra_bounties_data:
-            if (
-                bounty.get("url") == extra_bounty.get("url")
-                and bounty.get("title") == extra_bounty.get("title")
-            ):
-                extra_bounties.append(bounty)
-                break  # Move to the next bounty in bounty_data
-
-    if extra_bounties:
-        # Generate the extra bounties table with an explanatory header
-        intro_text = "These grants and additional bounties are pulled from src/config/extra_bounties.json:\n\n"
-        # Ongoing programs page shows all columns (defaults are True)
-        bounty_table_content = intro_text + generate_standard_bounty_table(
-            extra_bounties,
-            conversion_rates,
-            link_prefix="/data/"
-        )
-
-        # Update the table between guardrails
-        try:
-            # Read the file
-            with open('docs/ongoing-programs.md', 'r', encoding='utf-8') as f:
-                content = f.read()
-
-            # Find the active bounties table section
-            start_marker = "<!-- BEGIN_ACTIVE_BOUNTIES_TABLE -->"
-            end_marker = "<!-- END_ACTIVE_BOUNTIES_TABLE -->"
-
-            start_pos = content.find(start_marker)
-            end_pos = content.find(end_marker)
-
-            if start_pos != -1 and end_pos != -1:
-                # Replace the content between the markers
-                pre_content = content[:start_pos + len(start_marker)]
-                post_content = content[end_pos:]
-
-                # Construct the new content
-                new_content = pre_content + "\n" + bounty_table_content + "\n" + post_content
-
-                # Write the updated content back to the file
-                with open('docs/ongoing-programs.md', 'w', encoding='utf-8') as f:
-                    f.write(new_content)
-
-                logger.info("Successfully updated grants and additional bounties table with guardrails")
-            else:
-                logger.error("Could not find active bounties table markers in ongoing-programs.md")
-        except Exception as e:
-            logger.error(f"Error updating grants and additional bounties table: {e}")
-    else:
-        logger.info("No extra bounties found, skipping bounties table update")
 
 def generate_featured_bounties_file(
     bounty_data: List[Dict[str, Any]],
@@ -1173,8 +1056,8 @@ def generate_featured_bounties_file(
 
     # Write the featured bounties table
     content += "## Top Bounties by Value\n\n"
-    content += "| Bounty | Organization | Value | Currency |\n"
-    content += "|--------|--------------|-------|----------|\n"
+    content += "| Bounty | Organization | Value | Currency | Target issue |\n"
+    content += "|--------|--------------|-------|----------|--------------|\n"
 
     # Add rows for featured bounties
     for bounty in featured_bounties:
@@ -1185,7 +1068,7 @@ def generate_featured_bounties_file(
         # Calculate ERG equivalent
         erg_equiv = bounty["value"]
 
-        content += f"| [{escape_markdown_link_text(bounty['title'])}]({bounty['url']}) | {org_link} | {erg_equiv:.2f} ERG | {currency_link} |\n"
+        content += f"| [{escape_markdown_link_text(bounty['title'])}]({target_issue_url(bounty)}) | {org_link} | {erg_equiv:.2f} ERG | {currency_link} | {upstream_status(bounty)} |\n"
 
     content += "\n## Weekly Summary\n\n"
     content += "| Date | Open Bounties | Total Value |\n"

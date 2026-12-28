@@ -1,24 +1,24 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2026-12-28 04:19:57 -->
+<!-- Generated on: 2026-12-28 13:10:29 -->
 
 # Featured Bounties
 
 ## Navigation
 
-[![All Bounties](https://img.shields.io/badge/All%20Bounties-102-blue)](all.md) [![By Language](https://img.shields.io/badge/By%20Language-8-green)](summary.md#languages) [![By Currency](https://img.shields.io/badge/By%20Currency-7-yellow)](summary.md#currencies) [![By Organization](https://img.shields.io/badge/By%20Organization-8-orange)](summary.md#projects) [![New](https://img.shields.io/badge/New-Recent-blueviolet)](new-bounties.md) [![Active](https://img.shields.io/badge/Recently%20Active-Updated-success)](recently-active.md) [![Starter](https://img.shields.io/badge/Starter-Friendly-brightgreen)](starter-bounties.md) [![Stale](https://img.shields.io/badge/Stale-180d%2B-lightgrey)](stale-bounties.md)
+[![All Bounties](https://img.shields.io/badge/All%20Bounties-87-blue)](all.md) [![By Language](https://img.shields.io/badge/By%20Language-4-green)](summary.md#languages) [![By Currency](https://img.shields.io/badge/By%20Currency-7-yellow)](summary.md#currencies) [![By Organization](https://img.shields.io/badge/By%20Organization-5-orange)](summary.md#projects) [![Unassigned](https://img.shields.io/badge/Unassigned-Check%20first-teal)](unassigned.md) [![New](https://img.shields.io/badge/New-Recent-blueviolet)](new-bounties.md) [![Active](https://img.shields.io/badge/Recently%20Active-Updated-success)](recently-active.md) [![Starter](https://img.shields.io/badge/Starter-Friendly-brightgreen)](starter-bounties.md) [![Stale](https://img.shields.io/badge/Stale-180d%2B-lightgrey)](stale-bounties.md)
 
 ## Top Bounties by Value
 
-| Bounty | Organization | Value | Currency |
-|--------|--------------|-------|----------|
-| [Keystone Wallet Integration](https://discord.com/channels/668903786361651200/669989266478202917/1344310506277830697) | [DevDAO](by_org/devdao.md) | 3000.00 ERG | [ERG](by_currency/erg.md) |
-| [Finish SigmaMap implementation](https://github.com/ergoplatform/sigmastate-interpreter/issues/1067) | [ergoplatform](by_org/ergoplatform.md) | 1220.42 ERG | [SigUSD ($1)](by_currency/sigusd.md) |
+| Bounty | Organization | Value | Currency | Target issue |
+|--------|--------------|-------|----------|--------------|
+| [Finish SigmaMap implementation](https://github.com/ergoplatform/sigmastate-interpreter/issues/1067) | [ergoplatform](by_org/ergoplatform.md) | 1220.42 ERG | [SigUSD ($1)](by_currency/sigusd.md) | [Discuss](https://github.com/ergoplatform/sigmastate-interpreter/issues/1067)<br>Assigned<br>ccellado<br>Open PRs [#1070](https://github.com/ergoplatform/sigmastate-interpreter/pull/1070), [#1107](https://github.com/ergoplatform/sigmastate-interpreter/pull/1107), [#1122](https://github.com/ergoplatform/sigmastate-interpreter/pull/1122), [#1219](https://github.com/ergoplatform/sigmastate-interpreter/pull/1219) |
+| [Implement UTXO set scan](https://github.com/ergoplatform/ergo/issues/2034) | [ergoplatform](by_org/ergoplatform.md) | 1220.42 ERG | [SigUSD ($1)](by_currency/sigusd.md) | [Discuss](https://github.com/ergoplatform/ergo/issues/2034)<br>Assigned<br>jellymlg<br>Open PRs [#2072](https://github.com/ergoplatform/ergo/pull/2072), [#2732](https://github.com/ergoplatform/ergo/pull/2732), [#2929](https://github.com/ergoplatform/ergo/pull/2929), [#2944](https://github.com/ergoplatform/ergo/pull/2944) |
 
 ## Weekly Summary
 
 | Date | Open Bounties | Total Value |
 |------|--------------|-------------|
-| [Dec 28, 2026](/data/all.md#all-bounties) | 102 | 41,654.85 ERG |
+| [Dec 28, 2026](/data/all.md#all-bounties) | 87 | 37,324.05 ERG |
 
 
 
@@ -27,7 +27,7 @@
 <div align="center">
   <p>
     <a href="../docs/donate.md"><img src="https://img.shields.io/badge/❤️%20Donate-F44336" alt="Donate"></a>
-    <a href="../docs/bounty-submission-guide.md#reserving-a-bounty"><img src="https://img.shields.io/badge/🔒%20How%20To%20Claim-4CAF50" alt="Claim a Bounty"></a>
+    <a href="../docs/bounty-submission-guide.md"><img src="https://img.shields.io/badge/🔒%20How%20To%20Claim-4CAF50" alt="Claim a Bounty"></a>
   </p>
 </div>
 

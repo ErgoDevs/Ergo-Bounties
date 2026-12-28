@@ -26,8 +26,6 @@ from .common import (
     format_language_link,
     get_current_timestamp,
     wrap_with_guardrails,
-    create_claim_url,
-    get_repo_name_from_input, # Added import for helper
     escape_markdown_cell,
     escape_markdown_link_text,
 )
@@ -45,6 +43,43 @@ def _safe_markdown_link(text: Any, url: Any) -> str:
     escaped = escape_markdown_link_text(text)
     url_text = str(url or "")
     return f"[{escaped}]({url_text})" if _is_github_url(url_text) else escaped
+
+def target_issue_url(bounty: Dict[str, Any]) -> str:
+    """Only link a claim to its exact GitHub issue, never to a PR or a template."""
+    url = str(bounty.get("url") or "")
+    expected = f"https://github.com/{bounty['owner']}/{bounty['repo']}/issues/{bounty['issue_number']}"
+    if re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+/issues/[1-9]\d*", url) and url.lower() == expected.lower():
+        return url
+    return ""
+
+
+def upstream_status(bounty: Dict[str, Any]) -> str:
+    """Display the upstream decision separately from evidence of related work."""
+    url = target_issue_url(bounty)
+    if not url:
+        return "Check source"
+    status = bounty.get("status", "open").lower()
+    assignees = ", ".join(escape_markdown_cell(login) for login in bounty.get("assignees", []))
+    references = bounty.get("pr_references")
+    parts = []
+    if status != "open":
+        parts.append(status.capitalize())
+    if assignees:
+        parts.append(assignees)
+    if references is None:
+        parts.append("PR history unavailable")
+    else:
+        project = url.rsplit("/issues/", 1)[0]
+        for state, caption in (("merged", "possibly-resolved"), ("open", "Open PRs")):
+            links = [f"[#{number}]({project}/pull/{number})" for number in references.get(state, [])]
+            if links:
+                parts.append(f"{caption} {', '.join(links)}")
+    if status == "open" and not assignees:
+        action = f"[Ask to claim]({url}#issuecomment-new)"
+    else:
+        action = f"[Discuss]({url})"
+    return "<br>".join([action, *parts])
+
 
 def generate_navigation_section(
     total_bounties: int, 
@@ -160,7 +195,7 @@ def generate_standard_bounty_table(
     if show_language:
         header_parts.append("Primary Language")
         separator_parts.append("---")
-    header_parts.append("Reserve") # Reserve is always shown
+    header_parts.append("Target issue")
     separator_parts.append("---")
 
     content = "|" + "|".join(header_parts) + "|\n"
@@ -201,12 +236,9 @@ def generate_standard_bounty_table(
         owner = bounty["owner"]
         repo_name = bounty["repo"]
         title = bounty["title"]
-        url = bounty["url"]
         amount = bounty["amount"]
-        currency = bounty["currency"] # Needed for claim URL
+        currency = bounty["currency"]
         primary_lang = bounty["primary_lang"]
-        issue_number = bounty["issue_number"]
-        creator = bounty["creator"] # Keep creator for claim URL
 
         erg_value = currency_client.calculate_erg_value(amount, currency)
         if amount in {"Not specified", "Ongoing"} or erg_value <= 0.0:
@@ -216,35 +248,15 @@ def generate_standard_bounty_table(
         else:
             value_display = f"{amount} {currency} (~Σ{int(erg_value)})"
 
-        # Create a claim link that opens a PR template
-        claim_url = create_claim_url(owner, repo_name, issue_number, title, url, currency, amount, creator)
-
-        # Use helper to get clean repo name and create repo link
-        repo_name_simple = get_repo_name_from_input(repo_name)
-        repo_url = f"https://github.com/{owner}/{repo_name_simple}"
-        # Combine repo link and title link for the 'Bounty' column
+        repo_url = f"https://github.com/{owner}/{repo_name}"
         bounty_display = (
-            f"{_safe_markdown_link(repo_name_simple, repo_url)}/"
-            f"{_safe_markdown_link(title, url)}"
+            f"{_safe_markdown_link(repo_name, repo_url)}/"
+            f"{_safe_markdown_link(title, target_issue_url(bounty))}"
         )
 
         # Add organization and language links (only if shown)
         org_link = format_organization_link(owner, prefix=link_prefix) if show_org else ""
         primary_lang_link = format_language_link(primary_lang, prefix=link_prefix) if show_language else ""
-
-        # Create a nicer reserve button/status badge using shields.io
-        if "status" in bounty and bounty["status"] == "Reserved":
-            # Grey badge for Reserved
-            reserve_button = f"![Reserved](https://img.shields.io/badge/-Reserved-lightgrey?style=flat-square)"
-        elif "status" in bounty and bounty["status"] == "In Progress":
-             # Orange badge for In Progress
-            reserve_button = f"![In Progress](https://img.shields.io/badge/-In%20Progress-orange?style=flat-square)"
-        elif amount == "Ongoing": # Handle ongoing programs specifically
-             # Link to details for ongoing programs
-             reserve_button = "[Details](/docs/ongoing-programs.md)"
-        else:
-            # Green reserve badge/button
-            reserve_button = f"[![Reserve](https://img.shields.io/badge/-Reserve-brightgreen?style=flat-square)]({claim_url})"
 
         age_display = format_age(bounty.get("created_at", ""))
         updated_display = format_age(bounty.get("updated_at", ""))
@@ -263,44 +275,11 @@ def generate_standard_bounty_table(
         ])
         if show_language:
             row_parts.append(primary_lang_link)
-        row_parts.append(reserve_button)
+        row_parts.append(upstream_status(bounty))
 
         content += f"| {' | '.join(row_parts)} |\n"
     return content
 
-def generate_ongoing_programs_table(ongoing_programs: List[Dict[str, Any]], link_prefix: str = "") -> str:
-    """
-    Generate a table for ongoing programs.
-    
-    Args:
-        ongoing_programs: List of ongoing program bounty data
-        
-    Returns:
-        Formatted ongoing programs table as markdown
-    """
-    content = "| Organization | Program | Details | Primary Language |\n"
-    content += "|-------------|---------|---------|------------------|\n"
-    
-    # Sort by organization
-    ongoing_programs = sorted(ongoing_programs, key=lambda b: b["owner"])
-    
-    # Add rows for each program
-    for program in ongoing_programs:
-        owner = program["owner"]
-        title = program["title"]
-        url = program["url"]
-        primary_lang = program["primary_lang"]
-        
-        # Add organization and language links
-        org_link = format_organization_link(owner, prefix=link_prefix)
-        primary_lang_link = format_language_link(primary_lang, prefix=link_prefix)
-        
-        content += (
-            f"| {org_link} | [{escape_markdown_link_text(title)}]({url}) | "
-            f"[Details]({url}) | {primary_lang_link} |\n"
-        )
-    
-    return content
 
 def update_readme_badges(
     total_bounties: int,

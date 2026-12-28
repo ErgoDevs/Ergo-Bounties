@@ -1,5 +1,11 @@
-blank_issues_enabled: true
+blank_issues_enabled: false
 contact_links:
-  - name: Submission guide
-    url: https://github.com/ErgoDevs/Ergo-Bounties/blob/main/docs/bounty-submission-guide.md
-    about: How to reserve a bounty or submit completed work.
+  - name: Claim a bounty or check payment
+    url: https://github.com/ErgoDevs/Ergo-Bounties/blob/main/data/all.md
+    about: Follow the original issue link and ask the project maintainer there.
+  - name: Propose a bounty
+    url: https://github.com/ErgoDevs/Ergo-Bounties/blob/main/docs/add-missing-bounty-guide.md
+    about: Open one proposal in the repository where the work belongs.
+  - name: Ask about developer tutorials
+    url: https://github.com/ergoplatform/grow-ergo/issues/15
+    about: Ask the program maintainers about funding and eligibility before starting.

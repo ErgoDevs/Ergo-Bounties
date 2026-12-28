@@ -16,6 +16,7 @@ import re
 import logging
 from typing import List, Dict, Tuple, Optional, Any
 
+from src.target_issue import has_bounty_label
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -65,18 +66,6 @@ def is_bounty_issue(title: str, labels: List[Dict[str, Any]]) -> bool:
 
     return False
 
-
-def has_bounty_label(labels: List[Dict[str, Any]]) -> bool:
-    """
-    Check if any label contains 'bounty' or 'b-'.
-
-    Args:
-        labels: List of label objects from GitHub API
-
-    Returns:
-        True if any label contains 'bounty' or 'b-'
-    """
-    return any("bounty" in label['name'].lower() or "b-" in label['name'].lower() for label in labels)
 
 
 def extract_from_labels(labels: List[Dict[str, Any]]) -> Tuple[Optional[str], Optional[str]]:

@@ -155,7 +155,7 @@ def write_markdown_file(output_path, title, description, grouped_submissions, st
 def generate_payment_queue(reviewed_submissions):
     """Writes a focused payment queue for reviewed, unpaid submissions."""
     markdown_content = "# Payment Queue\n\n"
-    markdown_content += "Reviewed submissions waiting for payment.\n\n"
+    markdown_content += "Historical queue only. [Target projects](/docs/bounty-submission-guide.md) now handle payment decisions.\n\n"
 
     if not reviewed_submissions:
         markdown_content += "No submissions waiting for payment.\n"
@@ -198,7 +198,7 @@ def main():
         print("No submissions found or loaded.")
         # Create empty files or files with a message
         for file_path, title, desc in [
-            (ACTIVE_STATUS_FILE, "Bounty Payment Status", "This page summarizes the status of active bounty submissions."),
+            (ACTIVE_STATUS_FILE, "Bounty Payment Status", "Historical snapshot of earlier submission files."),
             (PAID_STATUS_FILE, "Paid Bounties", "This page lists completed and paid bounty submissions.")
         ]:
             file_path.parent.mkdir(parents=True, exist_ok=True)
@@ -220,7 +220,7 @@ def main():
     write_markdown_file(
         ACTIVE_STATUS_FILE,
         "Bounty Payment Status",
-        "This page summarizes the status of active bounty submissions (In Progress, Awaiting Review, Reviewed).",
+        "Historical snapshot of earlier submission files. See [legacy PR tracking](triage.md) or [ask the target project](/docs/bounty-submission-guide.md) for current status.",
         grouped_submissions,
         final_active_order
     )

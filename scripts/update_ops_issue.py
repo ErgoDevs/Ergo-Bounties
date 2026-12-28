@@ -6,17 +6,14 @@ from __future__ import annotations
 import datetime as dt
 import argparse
 import os
+import re
 import sys
 from pathlib import Path
 
-from triage_submission_prs import (
-    GitHub,
-    bounty_claims,
-    dashboard,
-    pr_files_by_number,
-    submission_data_by_pr,
-    triage_pr,
-)
+if __package__:
+    from .triage_submission_prs import GitHub, collect_results, dashboard
+else:
+    from triage_submission_prs import GitHub, collect_results, dashboard
 
 
 MARKER = "<!-- ergo-bounties-ops-status -->"
@@ -27,31 +24,38 @@ ROOT = Path(__file__).resolve().parents[1]
 def file_age_hours(path: Path) -> float | None:
     if not path.exists():
         return None
-    return (dt.datetime.now(dt.UTC).timestamp() - path.stat().st_mtime) / 3600
+    # A fresh Actions checkout gives even stale files a new mtime.
+    stamp = re.search(r"<!-- Generated on: (.*?) -->", path.read_text(encoding="utf-8"))
+    if not stamp:
+        return None
+    try:
+        generated = dt.datetime.strptime(stamp.group(1), "%Y-%m-%d %H:%M:%S").replace(tzinfo=dt.timezone.utc)
+    except ValueError:
+        return None
+    return (dt.datetime.now(dt.timezone.utc) - generated).total_seconds() / 3600
 
 
-def health_summary(results: list[dict], payment_queue: str) -> list[str]:
+def health_summary(results: list[dict]) -> list[str]:
     counts = {
         "open_submission_prs": len(results),
         "invalid": sum("invalid-submission" in r["labels"] for r in results),
         "stale": sum("stale-reservation" in r["labels"] for r in results),
         "waiting_upstream": sum("upstream-unmerged" in r["labels"] for r in results),
         "ready_review": sum("ready-review" in r["labels"] for r in results),
-        "payment_ready": sum("payment-ready" in r["labels"] for r in results),
+        "deferred": sum(r.get("deferred", False) for r in results),
     }
     data_age = file_age_hours(ROOT / "data" / "all.md")
-    queue_items = payment_queue.count("\n| ") - 1 if "| Contributor |" in payment_queue else 0
 
     lines = [
-        f"- Open submission PRs: {counts['open_submission_prs']}",
+        f"- Open legacy submission PRs: {counts['open_submission_prs']}",
         f"- Invalid: {counts['invalid']}",
         f"- Stale: {counts['stale']}",
         f"- Waiting upstream: {counts['waiting_upstream']}",
         f"- Ready review: {counts['ready_review']}",
-        f"- Payment queue: {max(queue_items, 0)}",
+        f"- Deferred checks: {counts['deferred']}",
     ]
     if data_age is None:
-        lines.append("- Data freshness: `data/all.md` missing")
+        lines.append("- Data freshness: `data/all.md` missing or undated")
     else:
         state = "ok" if data_age < 30 else "stale"
         lines.append(f"- Data freshness: {state} ({data_age:.1f} hours old)")
@@ -60,7 +64,7 @@ def health_summary(results: list[dict], payment_queue: str) -> list[str]:
 
 def upsert_ops_issue(gh: GitHub, body: str) -> None:
     issues = gh.get_all(f"/repos/{gh.repo}/issues?state=open")
-    existing = next((item for item in issues if item["title"] == TITLE), None)
+    existing = next((item for item in issues if "pull_request" not in item and item["title"] == TITLE and MARKER in (item.get("body") or "")), None)
     if existing:
         gh.request("PATCH", f"/repos/{gh.repo}/issues/{existing['number']}", {"body": body})
     else:
@@ -79,31 +83,21 @@ def main() -> int:
         return 2
 
     gh = GitHub(repo, token)
-    prs = gh.get_all(f"/repos/{repo}/pulls?state=open")
-    files_by_pr = pr_files_by_number(gh, prs)
-    submissions = submission_data_by_pr(gh, prs, files_by_pr)
-    claims = bounty_claims(submissions)
-    results = [triage_pr(gh, pr, submissions[pr["number"]], claims, files_by_pr.get(pr["number"], [])) for pr in prs]
-
-    queue_path = ROOT / "submissions" / "payment_queue.md"
-    payment_queue = queue_path.read_text(encoding="utf-8") if queue_path.exists() else "Payment queue missing.\n"
+    results = collect_results(gh)
 
     body = "\n".join(
         [
             MARKER,
-            f"Updated: {dt.datetime.now(dt.UTC).strftime('%Y-%m-%d %H:%M UTC')}",
+            f"Updated: {dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
             "",
             "## Health",
             "",
-            *health_summary(results, payment_queue),
+            *health_summary(results),
             "",
-            "## Submission Dashboard",
+            f"[Browse target issues](https://github.com/{repo}/blob/main/data/all.md) · "
+            f"[Claim on the target project](https://github.com/{repo}/blob/main/docs/bounty-submission-guide.md)",
             "",
-            dashboard(results),
-            "",
-            "## Payment Queue",
-            "",
-            payment_queue,
+            dashboard(results).replace("](/docs/", f"](https://github.com/{repo}/blob/main/docs/"),
         ]
     )
     if args.dry_run:
