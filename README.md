@@ -4,7 +4,7 @@
   <p>
     <a href="https://github.com/ErgoDevs/Ergo-Bounties/actions/workflows/update-bounties.yml"><img src="https://github.com/ErgoDevs/Ergo-Bounties/actions/workflows/update-bounties.yml/badge.svg?branch=main" alt="Directory refresh"></a>
     <a href="/data/all.md"><img src="https://img.shields.io/badge/Open%20Bounties-87%2B-4CAF50" alt="Open Bounties"></a>
-    <a href="/data/summary.md"><img src="https://img.shields.io/badge/💰%20Estimated%20Value-169,647.72%20ERG-2196F3" alt="Estimated value"></a>
+    <a href="/data/summary.md"><img src="https://img.shields.io/badge/💰%20Estimated%20Value-169,651.01%20ERG-2196F3" alt="Estimated value"></a>
     <a href="/data/high-value-bounties.md"><img src="https://img.shields.io/badge/🌟%20High%20Value-45%2B%20Over%201000%20ERG-FFC107" alt="High Value Bounties"></a>
   </p>
   <p>
@@ -14,7 +14,7 @@
   </p>
 </div>
 
-**Last refresh** 2026-12-28 16:27 UTC · [Scan results and rate availability](/data/status.md) <!-- Latest Update: UTC -->
+**Last refresh** 2026-12-28 16:34 UTC · [Scan results and rate availability](/data/status.md) <!-- Latest Update: UTC -->
 
 [ERG estimates](/data/status.md#conversion-estimates) cover **84 of 87** issues. <!-- Price coverage -->
 

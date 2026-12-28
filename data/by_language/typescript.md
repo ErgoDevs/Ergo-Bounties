@@ -1,11 +1,11 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2026-12-28 16:27:03 -->
+<!-- Generated on: 2026-12-28 16:34:11 -->
 
 # TypeScript Bounties
 
-*Report generated: 2026-12-28 16:27:03 UTC*
+*Report generated: 2026-12-28 16:34:11 UTC*
 
-![Total Bounties: 7](https://img.shields.io/badge/Total%20Bounties-7-blue) · [Estimated value](../currency_prices.md) **5,249.23 ERG** across 6 of 7 issues
+![Total Bounties: 7](https://img.shields.io/badge/Total%20Bounties-7-blue) · [Estimated value](../currency_prices.md) **5,252.52 ERG** across 6 of 7 issues
 
 ## Navigation
 
@@ -15,8 +15,8 @@
 
 |Organisation|Bounty|Value|Age|Updated|Comments|Target issue|
 |---|---|---|---|---|---|---|
-| [StabilityNexus](../by_org/stabilitynexus.md) | [BenefactionPlatform-Ergo](https://github.com/StabilityNexus/BenefactionPlatform-Ergo)/[v3: the dev fee can be avoided entirely (two paths)](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/177) | 400 BENE (~Σ2,607.12) | 136d | 135d | 2 | [Discuss](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/177)<br>In progress<br>Open PRs [#174](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/174), [#175](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/175), [#186](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/186) |
-| [StabilityNexus](../by_org/stabilitynexus.md) | [BenefactionPlatform-Ergo](https://github.com/StabilityNexus/BenefactionPlatform-Ergo)/[v3: project identity via singleton NFT](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/176) | 400 BENE (~Σ2,607.12) | 136d | 116d | 3 | [Discuss](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/176)<br>In progress<br>possibly-resolved [#178](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/178)<br>Open PRs [#174](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/174), [#175](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/175), [#181](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/181), [#186](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/186) |
+| [StabilityNexus](../by_org/stabilitynexus.md) | [BenefactionPlatform-Ergo](https://github.com/StabilityNexus/BenefactionPlatform-Ergo)/[v3: the dev fee can be avoided entirely (two paths)](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/177) | 400 BENE (~Σ2,608.77) | 136d | 135d | 2 | [Discuss](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/177)<br>In progress<br>Open PRs [#174](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/174), [#175](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/175), [#186](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/186) |
+| [StabilityNexus](../by_org/stabilitynexus.md) | [BenefactionPlatform-Ergo](https://github.com/StabilityNexus/BenefactionPlatform-Ergo)/[v3: project identity via singleton NFT](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/176) | 400 BENE (~Σ2,608.77) | 136d | 116d | 3 | [Discuss](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/176)<br>In progress<br>possibly-resolved [#178](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/178)<br>Open PRs [#174](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/174), [#175](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/175), [#181](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/181), [#186](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/186) |
 | [rosen-bridge](../by_org/rosen-bridge.md) | [ui](https://github.com/rosen-bridge/ui)/[Validate withdrawal address in Watcher](https://github.com/rosen-bridge/ui/issues/13) | 500 RSN (~Σ12.49) | 889d | 57d | 1 | [Discuss](https://github.com/rosen-bridge/ui/issues/13)<br>Open PRs [#23](https://github.com/rosen-bridge/ui/pull/23), [#39](https://github.com/rosen-bridge/ui/pull/39), [#40](https://github.com/rosen-bridge/ui/pull/40) |
 | [rosen-bridge](../by_org/rosen-bridge.md) | [ui](https://github.com/rosen-bridge/ui)/[Add pagination to Watcher withdrawal token select](https://github.com/rosen-bridge/ui/issues/10) | 500 RSN (~Σ12.49) | 889d | 888d | 0 | [Discuss](https://github.com/rosen-bridge/ui/issues/10)<br>Open PRs [#27](https://github.com/rosen-bridge/ui/pull/27), [#38](https://github.com/rosen-bridge/ui/pull/38), [#41](https://github.com/rosen-bridge/ui/pull/41), [#44](https://github.com/rosen-bridge/ui/pull/44) |
 | [rosen-bridge](../by_org/rosen-bridge.md) | [ui](https://github.com/rosen-bridge/ui)/[Link transaction ids of Watcher action responses to their appropriate block explorer](https://github.com/rosen-bridge/ui/issues/9) | 200 RSN (~Σ5.00) | 889d | 106d | 0 | [Discuss](https://github.com/rosen-bridge/ui/issues/9)<br>Open PRs [#17](https://github.com/rosen-bridge/ui/pull/17), [#33](https://github.com/rosen-bridge/ui/pull/33) |

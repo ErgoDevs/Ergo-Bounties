@@ -1,9 +1,9 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2026-12-28 16:27:03 -->
+<!-- Generated on: 2026-12-28 16:34:11 -->
 
 # SigUSD Bounties
 
-*Report generated: 2026-12-28 16:27:03 UTC*
+*Report generated: 2026-12-28 16:34:11 UTC*
 
 ![Total Bounties: 46](https://img.shields.io/badge/Total%20Bounties-46-blue) · [Estimated value](../currency_prices.md) **153,687.95 ERG** across 46 of 46 issues
 

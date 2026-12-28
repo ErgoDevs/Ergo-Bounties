@@ -1,5 +1,5 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2026-12-28 16:27:03 -->
+<!-- Generated on: 2026-12-28 16:34:11 -->
 
 # Summary of Bounties
 
@@ -12,11 +12,11 @@
 | Project | Count | Estimated value |
 |----------|-------|-------|
 | [ergoplatform](by_org/ergoplatform.md) | 71 | 158,070.51 ERG |
-| [StabilityNexus](by_org/stabilitynexus.md) | 3 | 5,214.25 ERG |
+| [StabilityNexus](by_org/stabilitynexus.md) | 3 | 5,217.54 ERG |
 | [input-output-hk](by_org/input-output-hk.md) | 1 | 3,269.96 ERG |
 | [BetterMoneyLabs](by_org/bettermoneylabs.md) | 8 | 3,058.02 ERG |
 | [rosen-bridge](by_org/rosen-bridge.md) | 4 | 34.98 ERG |
-| **Total** | **87** | **169,647.72 ERG** |
+| **Total** | **87** | **169,651.01 ERG** |
 
 ## Currencies
 
@@ -26,7 +26,7 @@ ERG estimates cover **84 of 87** issues, including assigned work and possible pa
 |---|---:|---:|---:|
 | [SigUSD](by_currency/sigusd.md) | 46 | 23,500 | 153,687.95 |
 | [ERG](by_currency/erg.md) | 24 | 6,900 | 6,900.00 |
-| [BENE ($1 estimate)](by_currency/bene.md) | 2 | 800 | 5,214.25 |
+| [BENE ($1 estimate)](by_currency/bene.md) | 2 | 800 | 5,217.54 |
 | [Gold (per gram)](by_currency/gold.md) | 4 | 5 | 3,762.59 |
 | [GORT](by_currency/gort.md) | 4 | 1,250 | 47.95 |
 | [RSN](by_currency/rsn.md) | 4 | 1,400 | 34.98 |
