@@ -2,7 +2,7 @@
 
 New claims go to the [target issue](/docs/bounty-submission-guide.md). These PRs preserve earlier requests. A merge alone does not confirm an award.
 
-Generated: 2026-12-28 13:11 UTC
+Generated: 2026-12-28 13:39 UTC
 
 | Legacy PR | Target issue | Assigned to | Work PR | Checks |
 |---|---|---|---|---|
