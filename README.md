@@ -14,7 +14,7 @@
   </p>
 </div>
 
-**Last refresh** 2026-12-28 15:19 UTC · [Scan results and rate availability](/data/status.md) <!-- Latest Update: UTC -->
+**Last refresh** 2026-12-28 15:35 UTC · [Scan results and rate availability](/data/status.md) <!-- Latest Update: UTC -->
 
 **This directory is automated and unmonitored.** For claims, reviews and payment, contact the maintainer on the original issue. [Find an earlier request](/submissions/triage.md).
 

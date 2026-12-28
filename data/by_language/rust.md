@@ -1,9 +1,9 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2026-12-28 15:19:50 -->
+<!-- Generated on: 2026-12-28 15:35:09 -->
 
 # Rust Bounties
 
-*Report generated: 2026-12-28 15:19:50 UTC*
+*Report generated: 2026-12-28 15:35:09 UTC*
 
 ![Total Bounties: 10](https://img.shields.io/badge/Total%20Bounties-10-blue) ![Total Value: 2947.93 ERG](https://img.shields.io/badge/Total%20Value-2947.93%20ERG-green)
 
@@ -18,7 +18,7 @@
 | [ergoplatform](../by_org/ergoplatform.md) | [sigma-rust](https://github.com/ergoplatform/sigma-rust)/[JIT costing ](https://github.com/ergoplatform/sigma-rust/issues/193) | Σ1000 | 2149d | 468d | 0 | [Discuss](https://github.com/ergoplatform/sigma-rust/issues/193)<br>Assigned<br>sethdusek<br>Open PRs [#846](https://github.com/ergoplatform/sigma-rust/pull/846), [#876](https://github.com/ergoplatform/sigma-rust/pull/876) |
 | [ergoplatform](../by_org/ergoplatform.md) | [sigma-rust](https://github.com/ergoplatform/sigma-rust)/[Soft-fork support](https://github.com/ergoplatform/sigma-rust/issues/828) | Σ700 | 593d | 75d | 3 | [Discuss](https://github.com/ergoplatform/sigma-rust/issues/828)<br>Assigned<br>sethdusek<br>Open PRs [#982](https://github.com/ergoplatform/sigma-rust/pull/982), [#1017](https://github.com/ergoplatform/sigma-rust/pull/1017) |
 | [ergoplatform](../by_org/ergoplatform.md) | [sigma-rust](https://github.com/ergoplatform/sigma-rust)/[Improve README ](https://github.com/ergoplatform/sigma-rust/issues/759) | 500 SigUSD (~Σ610) | 873d | 336d | 7 | [Discuss](https://github.com/ergoplatform/sigma-rust/issues/759)<br>Assigned<br>Alesfatalis<br>Open PRs [#810](https://github.com/ergoplatform/sigma-rust/pull/810), [#835](https://github.com/ergoplatform/sigma-rust/pull/835), [#839](https://github.com/ergoplatform/sigma-rust/pull/839), [#841](https://github.com/ergoplatform/sigma-rust/pull/841), [#844](https://github.com/ergoplatform/sigma-rust/pull/844) |
-| [ergoplatform](../by_org/ergoplatform.md) | [ergo_avltree_rust](https://github.com/ergoplatform/ergo_avltree_rust)/[Implement support for trees persistence](https://github.com/ergoplatform/ergo_avltree_rust/issues/7) | Σ500 | 384d | 63d | 1 | [Discuss](https://github.com/ergoplatform/ergo_avltree_rust/issues/7)<br>Open PRs [#9](https://github.com/ergoplatform/ergo_avltree_rust/pull/9), [#12](https://github.com/ergoplatform/ergo_avltree_rust/pull/12) |
+| [ergoplatform](../by_org/ergoplatform.md) | [ergo_avltree_rust](https://github.com/ergoplatform/ergo_avltree_rust)/[Implement support for trees persistence](https://github.com/ergoplatform/ergo_avltree_rust/issues/7) | Σ500 | 385d | 63d | 1 | [Discuss](https://github.com/ergoplatform/ergo_avltree_rust/issues/7)<br>Open PRs [#9](https://github.com/ergoplatform/ergo_avltree_rust/pull/9), [#12](https://github.com/ergoplatform/ergo_avltree_rust/pull/12) |
 | [BetterMoneyLabs](../by_org/bettermoneylabs.md) | [chaincash-rs](https://github.com/BetterMoneyLabs/chaincash-rs)/[Improve Project CI/CD Process](https://github.com/BetterMoneyLabs/chaincash-rs/issues/46) | 500 GORT (~Σ39) | 887d | 886d | 1 | [Discuss](https://github.com/BetterMoneyLabs/chaincash-rs/issues/46)<br>Assigned<br>laruh<br>Open PRs [#66](https://github.com/BetterMoneyLabs/chaincash-rs/pull/66) |
 | [BetterMoneyLabs](../by_org/bettermoneylabs.md) | [chaincash-rs](https://github.com/BetterMoneyLabs/chaincash-rs)/[Use sigma-rust for wallet functionality](https://github.com/BetterMoneyLabs/chaincash-rs/issues/42) | 500 GORT (~Σ39) | 1108d | 1082d | 0 | [Discuss](https://github.com/BetterMoneyLabs/chaincash-rs/issues/42)<br>Open PRs [#68](https://github.com/BetterMoneyLabs/chaincash-rs/pull/68) |
 | [BetterMoneyLabs](../by_org/bettermoneylabs.md) | [chaincash-rs](https://github.com/BetterMoneyLabs/chaincash-rs)/[Support refunds](https://github.com/BetterMoneyLabs/chaincash-rs/issues/58) | 2 g GOLD (~Σ26) | 832d | 136d | 1 | [Discuss](https://github.com/BetterMoneyLabs/chaincash-rs/issues/58)<br>Open PRs [#64](https://github.com/BetterMoneyLabs/chaincash-rs/pull/64), [#69](https://github.com/BetterMoneyLabs/chaincash-rs/pull/69) |
