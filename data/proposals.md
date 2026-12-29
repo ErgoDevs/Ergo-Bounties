@@ -1,5 +1,5 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2026-12-28 16:34:11 -->
+<!-- Generated on: 2026-12-29 09:30:18 -->
 
 # Bounty proposals
 
@@ -7,7 +7,7 @@ These requests have no bounty label. The project maintainer decides whether to o
 
 [How to propose work](/docs/bounty-submission-guide.md) · [Listed bounties](all.md)
 
-- [ergoplatform/ergodocs#845](https://github.com/ergoplatform/ergodocs/issues/845) \[Bounty Proposal\]\[Docs\] Vietnamese (vi) getting-started pack — US$100
+No open proposals found.
 
 
 <!-- END OF GENERATED CONTENT -->
