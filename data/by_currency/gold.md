@@ -1,26 +1,26 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2026-12-30 09:18:45 -->
+<!-- Generated on: 2026-12-31 09:22:51 -->
 
 # Gold (per gram) Bounties
 
-*Report generated: 2026-12-30 09:18:45 UTC*
+*Report generated: 2026-12-31 09:22:51 UTC*
 
-![Total Bounties: 4](https://img.shields.io/badge/Total%20Bounties-4-blue) · [Estimated value](../currency_prices.md) **3,737.80 ERG** across 4 of 4 issues
+![Total Bounties: 4](https://img.shields.io/badge/Total%20Bounties-4-blue) · [Estimated value](../currency_prices.md) **3,775.64 ERG** across 4 of 4 issues
 
 ## Navigation
 
 [![All Bounties](https://img.shields.io/badge/All%20Bounties-87-blue)](../all.md) [![By Language](https://img.shields.io/badge/By%20Language-4-green)](../summary.md#languages) [![By Currency](https://img.shields.io/badge/By%20Currency-7-yellow)](../summary.md#currencies) [![By Organization](https://img.shields.io/badge/By%20Organization-5-orange)](../summary.md#projects) [![Unassigned](https://img.shields.io/badge/Unassigned-Check%20first-teal)](../unassigned.md) [![New](https://img.shields.io/badge/New-Recent-blueviolet)](../new-bounties.md) [![Active](https://img.shields.io/badge/Recently%20Active-Updated-success)](../recently-active.md) [![Starter](https://img.shields.io/badge/Starter-Friendly-brightgreen)](../starter-bounties.md) [![Stale](https://img.shields.io/badge/Stale-180d%2B-lightgrey)](../stale-bounties.md)
 
-One unit is approximately 747.559786 ERG. [Rates and sources](../currency_prices.md)
+One unit is approximately 755.127364 ERG. [Rates and sources](../currency_prices.md)
 
 ## Gold (per gram) Bounties
 
 |Organisation|Bounty|Value|Age|Updated|Comments|Primary Language|Target issue|
 |---|---|---|---|---|---|---|---|
-| [BetterMoneyLabs](../by_org/bettermoneylabs.md) | [chaincash-rs](https://github.com/BetterMoneyLabs/chaincash-rs)/[Support refunds](https://github.com/BetterMoneyLabs/chaincash-rs/issues/58) | 2 g GOLD (~Σ1,495.12) | 834d | 138d | 1 | [Rust](../by_language/rust.md) | [Discuss](https://github.com/BetterMoneyLabs/chaincash-rs/issues/58)<br>Open PRs [#64](https://github.com/BetterMoneyLabs/chaincash-rs/pull/64), [#69](https://github.com/BetterMoneyLabs/chaincash-rs/pull/69) |
-| [ergoplatform](../by_org/ergoplatform.md) | [ergo](https://github.com/ergoplatform/ergo)/[Put mining fee inputs into multiple transactions when too many of them](https://github.com/ergoplatform/ergo/issues/2185) | 1 g GOLD (~Σ747.56) | 838d | 66d | 2 | [Scala](../by_language/scala.md) | [Discuss](https://github.com/ergoplatform/ergo/issues/2185)<br>possibly-resolved [#2186](https://github.com/ergoplatform/ergo/pull/2186), [#2501](https://github.com/ergoplatform/ergo/pull/2501)<br>Open PRs [#2462](https://github.com/ergoplatform/ergo/pull/2462) |
-| [BetterMoneyLabs](../by_org/bettermoneylabs.md) | [chaincash](https://github.com/BetterMoneyLabs/chaincash)/[Basis Tests](https://github.com/BetterMoneyLabs/chaincash/issues/11) | 1 g GOLD (~Σ747.56) | 475d | 475d | 0 | [Scala](../by_language/scala.md) | [Discuss](https://github.com/BetterMoneyLabs/chaincash/issues/11)<br>Assigned<br>code-for-uss<br>possibly-resolved [#19](https://github.com/BetterMoneyLabs/chaincash/pull/19) |
-| [BetterMoneyLabs](../by_org/bettermoneylabs.md) | [chaincash-rs](https://github.com/BetterMoneyLabs/chaincash-rs)/[/acceptance/checkNote API method](https://github.com/BetterMoneyLabs/chaincash-rs/issues/51) | 1 g GOLD (~Σ747.56) | 871d | 527d | 5 | [Rust](../by_language/rust.md) | [Discuss](https://github.com/BetterMoneyLabs/chaincash-rs/issues/51)<br>Open PRs [#63](https://github.com/BetterMoneyLabs/chaincash-rs/pull/63), [#70](https://github.com/BetterMoneyLabs/chaincash-rs/pull/70) |
+| [BetterMoneyLabs](../by_org/bettermoneylabs.md) | [chaincash-rs](https://github.com/BetterMoneyLabs/chaincash-rs)/[Support refunds](https://github.com/BetterMoneyLabs/chaincash-rs/issues/58) | 2 g GOLD (~Σ1,510.25) | 835d | 139d | 1 | [Rust](../by_language/rust.md) | [Discuss](https://github.com/BetterMoneyLabs/chaincash-rs/issues/58)<br>Open PRs [#64](https://github.com/BetterMoneyLabs/chaincash-rs/pull/64), [#69](https://github.com/BetterMoneyLabs/chaincash-rs/pull/69) |
+| [ergoplatform](../by_org/ergoplatform.md) | [ergo](https://github.com/ergoplatform/ergo)/[Put mining fee inputs into multiple transactions when too many of them](https://github.com/ergoplatform/ergo/issues/2185) | 1 g GOLD (~Σ755.13) | 839d | 67d | 2 | [Scala](../by_language/scala.md) | [Discuss](https://github.com/ergoplatform/ergo/issues/2185)<br>possibly-resolved [#2186](https://github.com/ergoplatform/ergo/pull/2186), [#2501](https://github.com/ergoplatform/ergo/pull/2501)<br>Open PRs [#2462](https://github.com/ergoplatform/ergo/pull/2462) |
+| [BetterMoneyLabs](../by_org/bettermoneylabs.md) | [chaincash](https://github.com/BetterMoneyLabs/chaincash)/[Basis Tests](https://github.com/BetterMoneyLabs/chaincash/issues/11) | 1 g GOLD (~Σ755.13) | 476d | 476d | 0 | [Scala](../by_language/scala.md) | [Discuss](https://github.com/BetterMoneyLabs/chaincash/issues/11)<br>Assigned<br>code-for-uss<br>possibly-resolved [#19](https://github.com/BetterMoneyLabs/chaincash/pull/19) |
+| [BetterMoneyLabs](../by_org/bettermoneylabs.md) | [chaincash-rs](https://github.com/BetterMoneyLabs/chaincash-rs)/[/acceptance/checkNote API method](https://github.com/BetterMoneyLabs/chaincash-rs/issues/51) | 1 g GOLD (~Σ755.13) | 872d | 528d | 5 | [Rust](../by_language/rust.md) | [Discuss](https://github.com/BetterMoneyLabs/chaincash-rs/issues/51)<br>Open PRs [#63](https://github.com/BetterMoneyLabs/chaincash-rs/pull/63), [#70](https://github.com/BetterMoneyLabs/chaincash-rs/pull/70) |
 
 
 ---

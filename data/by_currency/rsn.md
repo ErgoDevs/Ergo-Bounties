@@ -1,26 +1,26 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2026-12-30 09:18:45 -->
+<!-- Generated on: 2026-12-31 09:22:51 -->
 
 # RSN Bounties
 
-*Report generated: 2026-12-30 09:18:45 UTC*
+*Report generated: 2026-12-31 09:22:51 UTC*
 
-![Total Bounties: 4](https://img.shields.io/badge/Total%20Bounties-4-blue) · [Estimated value](../currency_prices.md) **34.95 ERG** across 4 of 4 issues
+![Total Bounties: 4](https://img.shields.io/badge/Total%20Bounties-4-blue) · [Estimated value](../currency_prices.md) **34.94 ERG** across 4 of 4 issues
 
 ## Navigation
 
 [![All Bounties](https://img.shields.io/badge/All%20Bounties-87-blue)](../all.md) [![By Language](https://img.shields.io/badge/By%20Language-4-green)](../summary.md#languages) [![By Currency](https://img.shields.io/badge/By%20Currency-7-yellow)](../summary.md#currencies) [![By Organization](https://img.shields.io/badge/By%20Organization-5-orange)](../summary.md#projects) [![Unassigned](https://img.shields.io/badge/Unassigned-Check%20first-teal)](../unassigned.md) [![New](https://img.shields.io/badge/New-Recent-blueviolet)](../new-bounties.md) [![Active](https://img.shields.io/badge/Recently%20Active-Updated-success)](../recently-active.md) [![Starter](https://img.shields.io/badge/Starter-Friendly-brightgreen)](../starter-bounties.md) [![Stale](https://img.shields.io/badge/Stale-180d%2B-lightgrey)](../stale-bounties.md)
 
-One unit is approximately 0.024965 ERG. [Rates and sources](../currency_prices.md)
+One unit is approximately 0.024960 ERG. [Rates and sources](../currency_prices.md)
 
 ## RSN Bounties
 
 |Organisation|Bounty|Value|Age|Updated|Comments|Primary Language|Target issue|
 |---|---|---|---|---|---|---|---|
-| [rosen-bridge](../by_org/rosen-bridge.md) | [ui](https://github.com/rosen-bridge/ui)/[Validate withdrawal address in Watcher](https://github.com/rosen-bridge/ui/issues/13) | 500 RSN (~Σ12.48) | 890d | 58d | 1 | [TypeScript](../by_language/typescript.md) | [Discuss](https://github.com/rosen-bridge/ui/issues/13)<br>Open PRs [#23](https://github.com/rosen-bridge/ui/pull/23), [#39](https://github.com/rosen-bridge/ui/pull/39), [#40](https://github.com/rosen-bridge/ui/pull/40) |
-| [rosen-bridge](../by_org/rosen-bridge.md) | [ui](https://github.com/rosen-bridge/ui)/[Add pagination to Watcher withdrawal token select](https://github.com/rosen-bridge/ui/issues/10) | 500 RSN (~Σ12.48) | 890d | 890d | 0 | [TypeScript](../by_language/typescript.md) | [Discuss](https://github.com/rosen-bridge/ui/issues/10)<br>Open PRs [#27](https://github.com/rosen-bridge/ui/pull/27), [#38](https://github.com/rosen-bridge/ui/pull/38), [#41](https://github.com/rosen-bridge/ui/pull/41), [#44](https://github.com/rosen-bridge/ui/pull/44) |
-| [rosen-bridge](../by_org/rosen-bridge.md) | [ui](https://github.com/rosen-bridge/ui)/[Link transaction ids of Watcher action responses to their appropriate block explorer](https://github.com/rosen-bridge/ui/issues/9) | 200 RSN (~Σ4.99) | 890d | 108d | 0 | [TypeScript](../by_language/typescript.md) | [Discuss](https://github.com/rosen-bridge/ui/issues/9)<br>Open PRs [#17](https://github.com/rosen-bridge/ui/pull/17), [#33](https://github.com/rosen-bridge/ui/pull/33) |
-| [rosen-bridge](../by_org/rosen-bridge.md) | [ui](https://github.com/rosen-bridge/ui)/[Remove `ignoreBuildErrors` from Next config](https://github.com/rosen-bridge/ui/issues/8) | 200 RSN (~Σ4.99) | 890d | 890d | 0 | [TypeScript](../by_language/typescript.md) | [Discuss](https://github.com/rosen-bridge/ui/issues/8)<br>Open PRs [#22](https://github.com/rosen-bridge/ui/pull/22), [#23](https://github.com/rosen-bridge/ui/pull/23), [#37](https://github.com/rosen-bridge/ui/pull/37), [#38](https://github.com/rosen-bridge/ui/pull/38), [#43](https://github.com/rosen-bridge/ui/pull/43) |
+| [rosen-bridge](../by_org/rosen-bridge.md) | [ui](https://github.com/rosen-bridge/ui)/[Validate withdrawal address in Watcher](https://github.com/rosen-bridge/ui/issues/13) | 500 RSN (~Σ12.48) | 891d | 59d | 1 | [TypeScript](../by_language/typescript.md) | [Discuss](https://github.com/rosen-bridge/ui/issues/13)<br>Open PRs [#23](https://github.com/rosen-bridge/ui/pull/23), [#39](https://github.com/rosen-bridge/ui/pull/39), [#40](https://github.com/rosen-bridge/ui/pull/40) |
+| [rosen-bridge](../by_org/rosen-bridge.md) | [ui](https://github.com/rosen-bridge/ui)/[Add pagination to Watcher withdrawal token select](https://github.com/rosen-bridge/ui/issues/10) | 500 RSN (~Σ12.48) | 891d | 891d | 0 | [TypeScript](../by_language/typescript.md) | [Discuss](https://github.com/rosen-bridge/ui/issues/10)<br>Open PRs [#27](https://github.com/rosen-bridge/ui/pull/27), [#38](https://github.com/rosen-bridge/ui/pull/38), [#41](https://github.com/rosen-bridge/ui/pull/41), [#44](https://github.com/rosen-bridge/ui/pull/44) |
+| [rosen-bridge](../by_org/rosen-bridge.md) | [ui](https://github.com/rosen-bridge/ui)/[Link transaction ids of Watcher action responses to their appropriate block explorer](https://github.com/rosen-bridge/ui/issues/9) | 200 RSN (~Σ4.99) | 891d | 109d | 0 | [TypeScript](../by_language/typescript.md) | [Discuss](https://github.com/rosen-bridge/ui/issues/9)<br>Open PRs [#17](https://github.com/rosen-bridge/ui/pull/17), [#33](https://github.com/rosen-bridge/ui/pull/33) |
+| [rosen-bridge](../by_org/rosen-bridge.md) | [ui](https://github.com/rosen-bridge/ui)/[Remove `ignoreBuildErrors` from Next config](https://github.com/rosen-bridge/ui/issues/8) | 200 RSN (~Σ4.99) | 891d | 891d | 0 | [TypeScript](../by_language/typescript.md) | [Discuss](https://github.com/rosen-bridge/ui/issues/8)<br>Open PRs [#22](https://github.com/rosen-bridge/ui/pull/22), [#23](https://github.com/rosen-bridge/ui/pull/23), [#37](https://github.com/rosen-bridge/ui/pull/37), [#38](https://github.com/rosen-bridge/ui/pull/38), [#43](https://github.com/rosen-bridge/ui/pull/43) |
 
 
 ---

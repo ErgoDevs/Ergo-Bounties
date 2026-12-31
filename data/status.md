@@ -1,9 +1,9 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2026-12-30 09:18:45 -->
+<!-- Generated on: 2026-12-31 09:22:51 -->
 
 # Directory status
 
-Last published scan **2026-12-30 09:18 UTC** across 175 repositories.
+Last published scan **2026-12-31 09:22 UTC** across 175 repositories.
 
 If this is over a day old, check the [latest workflow runs](https://github.com/ErgoDevs/Ergo-Bounties/actions/workflows/update-bounties.yml). Always confirm availability on the target issue.
 
@@ -12,7 +12,7 @@ If this is over a day old, check the [latest workflow runs](https://github.com/E
 | [Open bounty issues](all.md) | 87 |
 | [Unassigned](unassigned.md) | 51 |
 | Unassigned issues with open or merged PR references | 50 |
-| Issues with multiple open PR references | 61 |
+| Issues with multiple open PR references | 59 |
 | [Issues with merged PR references](possibly-resolved.md) | 31 |
 | [Proposals outside totals](proposals.md) | 0 |
 | Issues with unavailable PR history | 0 |
