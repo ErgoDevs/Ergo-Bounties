@@ -1,11 +1,11 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2026-12-31 09:22:51 -->
+<!-- Generated on: 2027-01-01 09:43:35 -->
 
 # StabilityNexus Bounties
 
-*Report generated: 2026-12-31 09:22:51 UTC*
+*Report generated: 2027-01-01 09:43:35 UTC*
 
-![Total Bounties: 3](https://img.shields.io/badge/Total%20Bounties-3-blue) · [Estimated value](../currency_prices.md) **5,306.73 ERG** across 2 of 3 issues
+![Total Bounties: 3](https://img.shields.io/badge/Total%20Bounties-3-blue) · [Estimated value](../currency_prices.md) **5,467.97 ERG** across 2 of 3 issues
 
 ## Navigation
 
@@ -15,9 +15,9 @@
 
 |Bounty|Value|Age|Updated|Comments|Primary Language|Target issue|
 |---|---|---|---|---|---|---|
-| [BenefactionPlatform-Ergo](https://github.com/StabilityNexus/BenefactionPlatform-Ergo)/[v3: the dev fee can be avoided entirely (two paths)](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/177) | 400 BENE (~Σ2,653.37) | 138d | 138d | 2 | [TypeScript](../by_language/typescript.md) | [Discuss](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/177)<br>In progress<br>Open PRs [#174](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/174), [#175](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/175), [#186](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/186) |
-| [BenefactionPlatform-Ergo](https://github.com/StabilityNexus/BenefactionPlatform-Ergo)/[v3: project identity via singleton NFT](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/176) | 400 BENE (~Σ2,653.37) | 138d | 119d | 3 | [TypeScript](../by_language/typescript.md) | [Discuss](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/176)<br>In progress<br>possibly-resolved [#178](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/178)<br>Open PRs [#174](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/174), [#175](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/175), [#181](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/181), [#186](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/186) |
-| [BenefactionPlatform-Ergo](https://github.com/StabilityNexus/BenefactionPlatform-Ergo)/[Find a bug in the contract](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/78) | Confirm reward · 200 BENE / 800 BENE | 389d | 41d | 17 | [TypeScript](../by_language/typescript.md) | [Discuss](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/78)<br>Open PRs [#174](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/174), [#175](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/175), [#183](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/183), [#184](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/184), [#185](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/185) |
+| [BenefactionPlatform-Ergo](https://github.com/StabilityNexus/BenefactionPlatform-Ergo)/[v3: the dev fee can be avoided entirely (two paths)](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/177) | 400 BENE (~Σ2,733.98) | 139d | 139d | 2 | [TypeScript](../by_language/typescript.md) | [Discuss](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/177)<br>In progress<br>Open PRs [#174](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/174), [#175](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/175), [#186](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/186) |
+| [BenefactionPlatform-Ergo](https://github.com/StabilityNexus/BenefactionPlatform-Ergo)/[v3: project identity via singleton NFT](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/176) | 400 BENE (~Σ2,733.98) | 139d | 120d | 3 | [TypeScript](../by_language/typescript.md) | [Discuss](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/176)<br>In progress<br>possibly-resolved [#178](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/178)<br>Open PRs [#174](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/174), [#175](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/175), [#181](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/181), [#186](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/186) |
+| [BenefactionPlatform-Ergo](https://github.com/StabilityNexus/BenefactionPlatform-Ergo)/[Find a bug in the contract](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/78) | Confirm reward · 200 BENE / 800 BENE | 390d | 42d | 17 | [TypeScript](../by_language/typescript.md) | [Discuss](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/issues/78)<br>Open PRs [#174](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/174), [#175](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/175), [#183](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/183), [#184](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/184), [#185](https://github.com/StabilityNexus/BenefactionPlatform-Ergo/pull/185) |
 
 
 ---

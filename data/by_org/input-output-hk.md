@@ -1,11 +1,11 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2026-12-31 09:22:51 -->
+<!-- Generated on: 2027-01-01 09:43:35 -->
 
 # input-output-hk Bounties
 
-*Report generated: 2026-12-31 09:22:51 UTC*
+*Report generated: 2027-01-01 09:43:35 UTC*
 
-![Total Bounties: 1](https://img.shields.io/badge/Total%20Bounties-1-blue) · [Estimated value](../currency_prices.md) **3,517.97 ERG** across 1 of 1 issues
+![Total Bounties: 1](https://img.shields.io/badge/Total%20Bounties-1-blue) · [Estimated value](../currency_prices.md) **3,517.83 ERG** across 1 of 1 issues
 
 ## Navigation
 
@@ -15,7 +15,7 @@
 
 |Bounty|Value|Age|Updated|Comments|Primary Language|Target issue|
 |---|---|---|---|---|---|---|
-| [scrypto](https://github.com/input-output-hk/scrypto)/[Check or restore keys during sliced tree recovery](https://github.com/input-output-hk/scrypto/issues/89) | 500 SigUSD (~Σ3,517.97) | 1877d | 150d | 1 | [Scala](../by_language/scala.md) | [Discuss](https://github.com/input-output-hk/scrypto/issues/89)<br>Assigned<br>knizhnik<br>Open PRs [#121](https://github.com/input-output-hk/scrypto/pull/121) |
+| [scrypto](https://github.com/input-output-hk/scrypto)/[Check or restore keys during sliced tree recovery](https://github.com/input-output-hk/scrypto/issues/89) | 500 SigUSD (~Σ3,517.83) | 1878d | 152d | 1 | [Scala](../by_language/scala.md) | [Discuss](https://github.com/input-output-hk/scrypto/issues/89)<br>Assigned<br>knizhnik<br>Open PRs [#121](https://github.com/input-output-hk/scrypto/pull/121) |
 
 
 ---

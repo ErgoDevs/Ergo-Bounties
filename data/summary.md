@@ -1,5 +1,5 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2026-12-31 09:22:51 -->
+<!-- Generated on: 2027-01-01 09:43:35 -->
 
 # Summary of Bounties
 
@@ -11,12 +11,12 @@
 
 | Project | Count | Estimated value |
 |----------|-------|-------|
-| [ergoplatform](by_org/ergoplatform.md) | 71 | 169,481.63 ERG |
-| [StabilityNexus](by_org/stabilitynexus.md) | 3 | 5,306.73 ERG |
-| [input-output-hk](by_org/input-output-hk.md) | 1 | 3,517.97 ERG |
-| [BetterMoneyLabs](by_org/bettermoneylabs.md) | 8 | 3,068.81 ERG |
-| [rosen-bridge](by_org/rosen-bridge.md) | 4 | 34.94 ERG |
-| **Total** | **87** | **181,410.08 ERG** |
+| [ergoplatform](by_org/ergoplatform.md) | 71 | 169,495.37 ERG |
+| [StabilityNexus](by_org/stabilitynexus.md) | 3 | 5,467.97 ERG |
+| [input-output-hk](by_org/input-output-hk.md) | 1 | 3,517.83 ERG |
+| [BetterMoneyLabs](by_org/bettermoneylabs.md) | 8 | 3,148.30 ERG |
+| [rosen-bridge](by_org/rosen-bridge.md) | 4 | 36.80 ERG |
+| **Total** | **87** | **181,666.27 ERG** |
 
 ## Currencies
 
@@ -24,12 +24,12 @@ ERG estimates cover **84 of 87** issues, including assigned work and possible pa
 
 | Currency | Count | Native amount | Estimated ERG |
 |---|---:|---:|---:|
-| [SigUSD](by_currency/sigusd.md) | 46 | 23,500 | 165,344.47 |
+| [SigUSD](by_currency/sigusd.md) | 46 | 23,500 | 165,338.11 |
 | [ERG](by_currency/erg.md) | 24 | 6,900 | 6,900.00 |
-| [BENE ($1 estimate)](by_currency/bene.md) | 2 | 800 | 5,306.73 |
-| [Gold (per gram)](by_currency/gold.md) | 4 | 5 | 3,775.64 |
-| [GORT](by_currency/gort.md) | 4 | 1,250 | 48.30 |
-| [RSN](by_currency/rsn.md) | 4 | 1,400 | 34.94 |
+| [BENE ($1 estimate)](by_currency/bene.md) | 2 | 800 | 5,467.97 |
+| [Gold (per gram)](by_currency/gold.md) | 4 | 5 | 3,875.49 |
+| [GORT](by_currency/gort.md) | 4 | 1,250 | 47.91 |
+| [RSN](by_currency/rsn.md) | 4 | 1,400 | 36.80 |
 | [Confirm reward](by_currency/not_specified.md) | 3 | — | Excluded |
 
 ## Languages

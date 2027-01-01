@@ -1,9 +1,9 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2026-12-31 09:22:51 -->
+<!-- Generated on: 2027-01-01 09:43:35 -->
 
 # Directory status
 
-Last published scan **2026-12-31 09:22 UTC** across 175 repositories.
+Last published scan **2027-01-01 09:43 UTC** across 175 repositories.
 
 If this is over a day old, check the [latest workflow runs](https://github.com/ErgoDevs/Ergo-Bounties/actions/workflows/update-bounties.yml). Always confirm availability on the target issue.
 
