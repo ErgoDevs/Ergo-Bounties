@@ -1,9 +1,9 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2027-01-01 09:43:35 -->
+<!-- Generated on: 2027-01-02 09:05:08 -->
 
 # Kotlin Bounties
 
-*Report generated: 2027-01-01 09:43:35 UTC*
+*Report generated: 2027-01-02 09:05:08 UTC*
 
 ![Total Bounties: 2](https://img.shields.io/badge/Total%20Bounties-2-blue) · [Estimated value](../currency_prices.md) **1,300.00 ERG** across 2 of 2 issues
 
@@ -15,8 +15,8 @@
 
 |Organisation|Bounty|Value|Age|Updated|Comments|Target issue|
 |---|---|---|---|---|---|---|
-| [ergoplatform](../by_org/ergoplatform.md) | [ergo-wallet-app](https://github.com/ergoplatform/ergo-wallet-app)/[Upgrade libraries for IOS version](https://github.com/ergoplatform/ergo-wallet-app/issues/189) | Σ1000 | 405d | today | 5 | [Discuss](https://github.com/ergoplatform/ergo-wallet-app/issues/189)<br>Assigned<br>ccellado<br>possibly-resolved [#188](https://github.com/ergoplatform/ergo-wallet-app/pull/188) |
-| [ergoplatform](../by_org/ergoplatform.md) | [ergo-wallet-app](https://github.com/ergoplatform/ergo-wallet-app)/[Automatically resend transaction when a node is not available](https://github.com/ergoplatform/ergo-wallet-app/issues/186) | Σ300 | 426d | 172d | 3 | [Discuss](https://github.com/ergoplatform/ergo-wallet-app/issues/186)<br>Open PRs [#218](https://github.com/ergoplatform/ergo-wallet-app/pull/218) |
+| [ergoplatform](../by_org/ergoplatform.md) | [ergo-wallet-app](https://github.com/ergoplatform/ergo-wallet-app)/[Upgrade libraries for IOS version](https://github.com/ergoplatform/ergo-wallet-app/issues/189) | Σ1000 | 406d | 1d | 5 | [Discuss](https://github.com/ergoplatform/ergo-wallet-app/issues/189)<br>Assigned<br>ccellado<br>possibly-resolved [#188](https://github.com/ergoplatform/ergo-wallet-app/pull/188) |
+| [ergoplatform](../by_org/ergoplatform.md) | [ergo-wallet-app](https://github.com/ergoplatform/ergo-wallet-app)/[Automatically resend transaction when a node is not available](https://github.com/ergoplatform/ergo-wallet-app/issues/186) | Σ300 | 427d | 173d | 3 | [Discuss](https://github.com/ergoplatform/ergo-wallet-app/issues/186)<br>Open PRs [#218](https://github.com/ergoplatform/ergo-wallet-app/pull/218) |
 
 
 ---

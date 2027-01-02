@@ -1,5 +1,5 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2027-01-01 09:43:35 -->
+<!-- Generated on: 2027-01-02 09:05:08 -->
 
 # Featured Bounties
 
@@ -11,14 +11,14 @@
 
 | Bounty | Organization | Estimate | Reward | Target issue |
 |--------|--------------|-------|----------|--------------|
-| [Finish SigmaMap implementation](https://github.com/ergoplatform/sigmastate-interpreter/issues/1067) | [ergoplatform](by_org/ergoplatform.md) | 7,035.66 ERG | 1000 [SigUSD](by_currency/sigusd.md) | [Discuss](https://github.com/ergoplatform/sigmastate-interpreter/issues/1067)<br>Assigned<br>ccellado<br>Open PRs [#1070](https://github.com/ergoplatform/sigmastate-interpreter/pull/1070), [#1107](https://github.com/ergoplatform/sigmastate-interpreter/pull/1107), [#1122](https://github.com/ergoplatform/sigmastate-interpreter/pull/1122), [#1219](https://github.com/ergoplatform/sigmastate-interpreter/pull/1219) |
-| [Implement UTXO set scan](https://github.com/ergoplatform/ergo/issues/2034) | [ergoplatform](by_org/ergoplatform.md) | 7,035.66 ERG | 1000 [SigUSD](by_currency/sigusd.md) | [Discuss](https://github.com/ergoplatform/ergo/issues/2034)<br>Assigned<br>jellymlg<br>Open PRs [#2072](https://github.com/ergoplatform/ergo/pull/2072), [#2732](https://github.com/ergoplatform/ergo/pull/2732), [#2929](https://github.com/ergoplatform/ergo/pull/2929), [#2944](https://github.com/ergoplatform/ergo/pull/2944) |
+| [Finish SigmaMap implementation](https://github.com/ergoplatform/sigmastate-interpreter/issues/1067) | [ergoplatform](by_org/ergoplatform.md) | 7,038.62 ERG | 1000 [SigUSD](by_currency/sigusd.md) | [Discuss](https://github.com/ergoplatform/sigmastate-interpreter/issues/1067)<br>Assigned<br>ccellado<br>Open PRs [#1070](https://github.com/ergoplatform/sigmastate-interpreter/pull/1070), [#1107](https://github.com/ergoplatform/sigmastate-interpreter/pull/1107), [#1122](https://github.com/ergoplatform/sigmastate-interpreter/pull/1122), [#1219](https://github.com/ergoplatform/sigmastate-interpreter/pull/1219) |
+| [Implement UTXO set scan](https://github.com/ergoplatform/ergo/issues/2034) | [ergoplatform](by_org/ergoplatform.md) | 7,038.62 ERG | 1000 [SigUSD](by_currency/sigusd.md) | [Discuss](https://github.com/ergoplatform/ergo/issues/2034)<br>Assigned<br>jellymlg<br>Open PRs [#2072](https://github.com/ergoplatform/ergo/pull/2072), [#2732](https://github.com/ergoplatform/ergo/pull/2732), [#2929](https://github.com/ergoplatform/ergo/pull/2929), [#2944](https://github.com/ergoplatform/ergo/pull/2944) |
 
 ## Scan Summary
 
 | Date | Open Bounties | [Estimated value](status.md#conversion-estimates) |
 |------|--------------|-------------|
-| [Jan 01, 2027](all.md#all-bounties) | 87 | 181,666.27 ERG |
+| [Jan 02, 2027](all.md#all-bounties) | 87 | 181,538.60 ERG |
 
 
 

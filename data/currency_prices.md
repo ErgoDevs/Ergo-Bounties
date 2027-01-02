@@ -1,5 +1,5 @@
 <!-- GENERATED FILE - DO NOT EDIT DIRECTLY -->
-<!-- Generated on: 2027-01-01 09:43:35 -->
+<!-- Generated on: 2027-01-02 09:05:08 -->
 
 # Currency prices
 
@@ -13,11 +13,11 @@ Rates are indicative. Confirm the actual reward on the target issue. Each source
 
 | Unit | ERG per unit | Source | Updated (UTC) |
 |---|---:|---|---|
-| [SigUSD](by_currency/sigusd.md) | 7.035664 | [ERG/SigUSD pool](https://api.ergoplatform.com/api/v1/transactions/9786a5966185bdb5bea511ed5dd5def2d443bb2543f79494359babdfc4f37d95) | 2027-01-01 05:21 |
-| [GORT](by_currency/gort.md) | 0.038329 | [ERG/GORT pool](https://api.ergoplatform.com/api/v1/transactions/cc046d22b6a9107b2376eff2cd9e7883da6123ef7d683bda045ff6c25b9b1151) | 2026-12-31 17:20 |
-| [RSN](by_currency/rsn.md) | 0.026284 | [ERG/RSN pool](https://api.ergoplatform.com/api/v1/transactions/13be0732306a980e6916b4ea8346b252ddf85d81b2a61e709e363e5e0c454faf) | 2027-01-01 05:21 |
-| [BENE ($1 estimate)](by_currency/bene.md) | 6.834958 | [ERG/USD oracle ($1 estimate)](https://api.ergoplatform.com/api/v1/transactions/8493851d435fcd596134938226f10bcec31db470beaa9f789f6930b8e2c8a1c3) | 2027-01-01 09:36 |
-| [Gold (per gram)](by_currency/gold.md) | 775.098079 | [Gold oracle](https://api.ergoplatform.com/api/v1/transactions/719b0baa1a21178fbc88f8a3bf5df3530cddcf4661e1e682d6deda684764c1b5) | 2027-01-01 09:05 |
+| [SigUSD](by_currency/sigusd.md) | 7.038621 | [ERG/SigUSD pool](https://api.ergoplatform.com/api/v1/transactions/ddcace62eb1eec540ca9ab38604dd1f3e46fa924fd29b215ae7ff2cdf3410343) | 2027-01-02 01:32 |
+| [GORT](by_currency/gort.md) | 0.038366 | [ERG/GORT pool](https://api.ergoplatform.com/api/v1/transactions/62bb4b463f6e40c59987cc96304d1efd759ecbf3074a190dc1295686e7257b51) | 2027-01-01 22:31 |
+| [RSN](by_currency/rsn.md) | 0.028709 | [ERG/RSN pool](https://api.ergoplatform.com/api/v1/transactions/ad48a4292b38f09f5da5abe2a6418914bac018b398c28ecae358f554244c70c9) | 2027-01-02 00:15 |
+| [BENE ($1 estimate)](by_currency/bene.md) | 6.683709 | [ERG/USD oracle ($1 estimate)](https://api.ergoplatform.com/api/v1/transactions/94904900d23329bffe52106e47cfbd284e703ecc86fcbe292ccd34c626c354e6) | 2027-01-02 09:00 |
+| [Gold (per gram)](by_currency/gold.md) | 759.178086 | [Gold oracle](https://api.ergoplatform.com/api/v1/transactions/650dbb1fd959b1a7100f806e3d7de3cc9dd5927a7a582a4ceb5d5adfc5967198) | 2027-01-02 08:45 |
 
 Pool estimates use reserve ratios before fees and slippage. The pool must have updated within seven days. Oracle data expires after 24 hours. BENE uses an assumed US dollar per token. Gold is quoted per gram.
 
